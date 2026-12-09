@@ -2037,6 +2037,235 @@ dialog::backdrop {
   }
 }
 
+/* ==========================================================================
+   GAMIFIED INTERACTIVE PRODUCT TOUR (TITANIUM CONTROL)
+   ========================================================================== */
+
+.tour-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 94;
+  background: rgba(10, 12, 14, 0.78);
+  transition: opacity var(--t-med);
+}
+
+.tour-backdrop[hidden] {
+  display: none;
+}
+
+.tour-spotlight {
+  position: fixed;
+  z-index: 95;
+  pointer-events: none;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--ti-champagne);
+  box-shadow:
+    0 0 0 9999px rgba(10, 12, 14, 0.76),
+    0 0 24px rgba(213, 154, 83, 0.28),
+    inset 0 0 12px rgba(213, 154, 83, 0.14);
+  transition: top 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              left 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              height 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tour-spotlight[hidden] {
+  display: none;
+}
+
+.tour-card {
+  position: fixed;
+  z-index: 100;
+  width: min(440px, calc(100vw - 24px));
+  max-height: calc(100dvh - 28px);
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, #2A3036 0%, #1D2126 100%);
+  border: 1px solid var(--ti-champagne-border);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(214, 208, 197, 0.18);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform var(--t-med), opacity var(--t-med);
+}
+
+.tour-card[hidden] {
+  display: none;
+}
+
+.tour-card.is-centered {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(500px, calc(100vw - 24px));
+}
+
+.tour-card.is-docked-right {
+  bottom: 18px;
+  right: 18px;
+}
+
+.tour-card.is-docked-left {
+  bottom: 18px;
+  left: 18px;
+}
+
+.tour-top-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tour-mission-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ti-champagne);
+}
+
+.tour-xp-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--ti-recessed);
+  border: 1px solid var(--ti-border);
+  color: var(--ti-sage);
+  box-shadow: var(--ti-shadow-well);
+}
+
+.tour-progress-track {
+  height: 7px;
+  border-radius: 99px;
+  background: var(--ti-recessed);
+  border: 1px solid var(--ti-border);
+  box-shadow: var(--ti-shadow-well);
+  overflow: hidden;
+}
+
+.tour-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--ti-copper) 0%, var(--ti-champagne) 100%);
+  border-radius: 99px;
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tour-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ti-ink);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.tour-body {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ti-ink-secondary);
+  line-height: 1.5;
+}
+
+.tour-value-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 7px;
+}
+
+.tour-value-item {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--ti-recessed);
+  border: 1px solid var(--ti-border);
+  box-shadow: var(--ti-shadow-well);
+  font-size: 12px;
+  color: var(--ti-ink-secondary);
+}
+
+.tour-value-item strong {
+  color: var(--ti-ink);
+  font-weight: 600;
+}
+
+.tour-objective {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--ti-champagne-soft);
+  border: 1px solid var(--ti-champagne-border);
+  font-size: 12px;
+  color: var(--ti-ink);
+  transition: background var(--t-med), border-color var(--t-med);
+}
+
+.tour-objective.is-done {
+  background: var(--ti-sage-soft);
+  border-color: var(--ti-sage-border);
+  color: var(--ti-sage);
+}
+
+.tour-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tour-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  background: var(--ti-recessed);
+  border: 1px solid var(--ti-sage-border);
+  color: var(--ti-sage);
+}
+
+.tour-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--ti-border);
+}
+
+.tour-footer-left,
+.tour-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 680px) {
+  .tour-card.is-docked-right,
+  .tour-card.is-docked-left {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: auto;
+    max-height: 54dvh;
+  }
+}
+
 @media print {
   body * { visibility: hidden; }
   #receipt-dialog,
@@ -2164,6 +2393,7 @@ dialog::backdrop {
           <p class="section-sub">Select any equipment module to start a session, dial duration or discount, add F&amp;B items, or settle billing.</p>
         </div>
         <div class="section-actions">
+          <button type="button" class="btn-accent btn-sm" id="btn-start-tour">Take a Product Tour</button>
           <button type="button" class="btn-sm" id="btn-help-overtime-top">? Overtime Rules</button>
         </div>
       </div>
@@ -2509,6 +2739,11 @@ dialog::backdrop {
   </dialog>
 
   <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <!-- Gamified Interactive Product Tour Overlay -->
+  <div class="tour-backdrop" id="tour-backdrop" hidden></div>
+  <div class="tour-spotlight" id="tour-spotlight" hidden></div>
+  <section class="tour-card" id="tour-card" hidden role="dialog" aria-modal="false" aria-labelledby="tour-card-title"></section>
 
   <script>
 (() => {
@@ -4778,6 +5013,406 @@ dialog::backdrop {
       }
     }
   }
+
+  // ==================== GAMIFIED INTERACTIVE PRODUCT TOUR ====================
+  const TOUR_STORAGE_KEY = 'kade_tour_v1';
+
+  function loadTourState() {
+    try {
+      const raw = localStorage.getItem(TOUR_STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (_) {}
+    return { completed: false, currentStep: 0, xp: 0, badges: [], soundEnabled: false };
+  }
+
+  let tourState = loadTourState();
+  let tourActive = false;
+  let tourStepIndex = 0;
+  let tourObjectiveDone = false;
+  let tourCleanupFn = null;
+
+  function saveTourState() {
+    try { localStorage.setItem(TOUR_STORAGE_KEY, JSON.stringify(tourState)); } catch (_) {}
+    updateTourEntryLabel();
+  }
+
+  function updateTourEntryLabel() {
+    const btn = document.getElementById('btn-start-tour');
+    if (!btn) return;
+    btn.textContent = tourState.completed ? 'Replay Product Tour' : 'Take a Product Tour';
+  }
+
+  function playTourChime() {
+    if (!tourState.soundEnabled) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        gain.gain.setValueAtTime(0.001, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + i * 0.08 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.2);
+      });
+    } catch (_) {}
+  }
+
+  const TOUR_MISSIONS = [
+    {
+      id: 'welcome',
+      badge: 'Console Briefing',
+      xp: 100,
+      title: 'Welcome to Kade — Your Lounge Command OS',
+      layout: 'centered',
+      target: null,
+      body: 'Kade runs 100% in the browser for Indian hybrid gaming lounges (PCs, PS5s, VR bays, Snooker, and snack counters). In 6 short interactive missions, you will operate the live console yourself.',
+      values: [
+        '<strong>Problem solved:</strong> Replaces error-prone registers, manual stopwatches, and unmonitored counter discounts.',
+        '<strong>Business impact:</strong> Eliminates untracked overtime, cash drawer shortages, and fridge snack pilferage without installing desktop software.'
+      ],
+      objective: null,
+      prepare: () => {
+        closeStationInspector();
+        switchView('floor');
+      }
+    },
+    {
+      id: 'floor',
+      badge: 'Floor Commander',
+      xp: 150,
+      title: 'Command the Live Floor Console',
+      layout: 'docked-right',
+      target: '#station-grid',
+      body: 'Every station is a live equipment module anchored to UTC timestamps—so timers never lose a second even if your broadband drops.',
+      values: [
+        '<strong>4 Hardware LED States:</strong> Neutral (Available), Sage (Active), Champagne (≤10m Ending + chime), and Crimson (Overtime: 5m grace then auto 15m blocks).',
+        '<strong>Why it matters:</strong> Attendants see every seat, timer, and running INR bill at a glance under dim lounge lighting.'
+      ],
+      objective: 'Click any station module (e.g. PC-01 or PS5-01) to open its live control drawer.',
+      prepare: () => {
+        closeStationInspector();
+        switchView('floor');
+      },
+      bindObjective: (complete) => {
+        const grid = document.getElementById('station-grid');
+        const handler = (e) => {
+          if (e.target.closest('[data-station-id]')) complete();
+        };
+        grid.addEventListener('click', handler);
+        return () => grid.removeEventListener('click', handler);
+      }
+    },
+    {
+      id: 'inspector',
+      badge: 'Counter Operator',
+      xp: 200,
+      title: 'Operate Sessions, DJ Faders & Split Billing',
+      layout: 'docked-left',
+      target: '#station-inspector',
+      body: 'Everything happens inside this contextual drawer without page reloads: start sessions with the DJ Duration Fader, attach snacks, adjust discounts, or settle via Cash, UPI, Wallet, Khata, or Split Payment.',
+      values: [
+        '<strong>Anti-theft guardrails:</strong> Discounts over 10%, overtime waivers, and voided bills require the Owner PIN (demo: 1234) when in Staff mode.',
+        '<strong>Live test triggers:</strong> Use Sim 9m Left or Sim Overtime to see automatic amber chimes and overtime blocks in action.'
+      ],
+      objective: 'Interact with any control inside the inspector (slide a DJ fader, tap a snack key, or press Sim 9m Left).',
+      prepare: () => {
+        switchView('floor');
+        const targetSt = state.stations.find((s) => s.id === selectedStationId && s.session)
+          || state.stations.find((s) => Boolean(s.session))
+          || state.stations[0];
+        if (targetSt) openStationInspector(targetSt.id);
+      },
+      bindObjective: (complete) => {
+        const ins = document.getElementById('station-inspector');
+        const handler = (e) => {
+          if (e.target.id === 'ins-close') return;
+          if (e.target.closest('button, input, select')) complete();
+        };
+        ins.addEventListener('click', handler);
+        ins.addEventListener('input', handler);
+        return () => {
+          ins.removeEventListener('click', handler);
+          ins.removeEventListener('input', handler);
+        };
+      }
+    },
+    {
+      id: 'leakage',
+      badge: 'Leakage Hunter',
+      xp: 200,
+      title: 'Catch Cash Shortages & Fridge Pilferage',
+      layout: 'docked-right',
+      target: '#stock-audit-container',
+      body: 'Every Red Bull, Coke, or Maggi billed on the floor or counter automatically deducts 1 unit from Expected Stock. At shift handover, staff enters actual drawer cash and physical fridge counts.',
+      values: [
+        '<strong>Instant accountability:</strong> Any cash shortage over ₹50 or missing fridge bottle logs an immutable audit entry and fires an Owner Push Alert.',
+        '<strong>Zero silent tampering:</strong> Even with Staff access, Audit Logs have no edit or delete buttons.'
+      ],
+      objective: 'Edit any Physical Count below or click Verify Fridge Stock.',
+      prepare: () => {
+        if (state.plan !== 'pro') {
+          state.plan = 'pro';
+          syncSandboxControls();
+        }
+        closeStationInspector();
+        switchView('shift');
+      },
+      bindObjective: (complete) => {
+        const box = document.getElementById('stock-audit-container');
+        const handler = (e) => {
+          if (e.target.closest('input, button')) complete();
+        };
+        box.addEventListener('input', handler);
+        box.addEventListener('click', handler);
+        return () => {
+          box.removeEventListener('input', handler);
+          box.removeEventListener('click', handler);
+        };
+      }
+    },
+    {
+      id: 'ecosystem',
+      badge: 'Lounge Architect',
+      xp: 200,
+      title: 'GST Receipts, Offline Mode & Full Control',
+      layout: 'docked-right',
+      target: '#reports-view-body',
+      body: 'All six consoles work together: 15-minute booking conflict alerts prevent double-booking, Prepaid Wallets & Khata limits retain regulars, and GST thermal receipts + CSV exports simplify monthly filing.',
+      values: [
+        '<strong>Broadband-proof:</strong> Toggle Offline in the top console strip anytime—timers keep ticking and mutations queue in localStorage until reconnected.',
+        '<strong>Built for Indian lounges:</strong> 58mm/80mm thermal receipts with CGST 9% + SGST 9% and one-click Revenue/GST/Stock CSV exports.'
+      ],
+      objective: 'Click any Print receipt button or Export CSV button (or continue when ready).',
+      prepare: () => {
+        if (state.plan !== 'pro') {
+          state.plan = 'pro';
+          syncSandboxControls();
+        }
+        switchView('reports');
+      },
+      bindObjective: (complete) => {
+        const box = document.getElementById('reports-view-body');
+        const handler = (e) => {
+          if (e.target.closest('button')) complete();
+        };
+        box.addEventListener('click', handler);
+        return () => box.removeEventListener('click', handler);
+      }
+    },
+    {
+      id: 'complete',
+      badge: 'Kade Certified',
+      xp: 150,
+      title: 'You Are Ready to Run Your Lounge on Kade',
+      layout: 'centered',
+      target: null,
+      body: 'You have toured the complete Kade operating console—from live floor timers and DJ fader billing to fridge stock audits, immutable anti-theft logs, and GST thermal receipts.',
+      values: [
+        '<strong>Next step:</strong> Launch the 3-Minute Setup Wizard right now to enter your own PC, PS5, VR, and Snooker counts, hourly rates, and top 5 snacks.'
+      ],
+      objective: null,
+      prepare: () => {
+        switchView('floor');
+        closeStationInspector();
+      }
+    }
+  ];
+
+  function awardMissionReward(mission) {
+    if (!tourState.badges.includes(mission.badge)) {
+      tourState.badges.push(mission.badge);
+      tourState.xp = Math.min(1000, (tourState.xp || 0) + mission.xp);
+      playTourChime();
+    }
+    if (mission.id === 'complete') {
+      tourState.completed = true;
+    }
+    saveTourState();
+  }
+
+  function positionSpotlight(selector) {
+    const spot = document.getElementById('tour-spotlight');
+    const backdrop = document.getElementById('tour-backdrop');
+    if (!selector) {
+      spot.hidden = true;
+      backdrop.hidden = false;
+      return;
+    }
+    const el = document.querySelector(selector);
+    if (!el || el.hidden || el.offsetParent === null) {
+      spot.hidden = true;
+      backdrop.hidden = false;
+      return;
+    }
+    backdrop.hidden = true;
+    const r = el.getBoundingClientRect();
+    const pad = 6;
+    spot.style.top = `${Math.max(4, r.top - pad)}px`;
+    spot.style.left = `${Math.max(4, r.left - pad)}px`;
+    spot.style.width = `${Math.min(window.innerWidth - 8, r.width + pad * 2)}px`;
+    spot.style.height = `${Math.min(window.innerHeight - 8, r.height + pad * 2)}px`;
+    spot.hidden = false;
+  }
+
+  function renderTourStep() {
+    if (!tourActive) return;
+    if (tourCleanupFn) { tourCleanupFn(); tourCleanupFn = null; }
+
+    const mission = TOUR_MISSIONS[tourStepIndex];
+    tourState.currentStep = tourStepIndex;
+    tourObjectiveDone = !mission.objective || tourState.badges.includes(mission.badge);
+
+    if (mission.prepare) mission.prepare();
+    if (!mission.objective) awardMissionReward(mission);
+
+    const card = document.getElementById('tour-card');
+    card.hidden = false;
+    card.className = 'tour-card ' + (
+      mission.layout === 'centered' ? 'is-centered'
+      : mission.layout === 'docked-left' ? 'is-docked-left'
+      : 'is-docked-right'
+    );
+
+    const pct = Math.round(((tourStepIndex + 1) / TOUR_MISSIONS.length) * 100);
+    const isLast = tourStepIndex === TOUR_MISSIONS.length - 1;
+
+    card.innerHTML = `
+      <div class="tour-top-meta">
+        <span class="tour-mission-tag">
+          <span class="ti-led ${tourObjectiveDone ? 'ti-led-active' : 'ti-led-ending'}" aria-hidden="true"></span>
+          Mission ${tourStepIndex + 1} of ${TOUR_MISSIONS.length} · ${escapeHtml(mission.badge)}
+        </span>
+        <span class="tour-xp-pill">${tourState.xp} / 1000 XP</span>
+      </div>
+
+      <div class="tour-progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+        <div class="tour-progress-fill" style="width:${pct}%;"></div>
+      </div>
+
+      <h2 class="tour-title" id="tour-card-title">${escapeHtml(mission.title)}</h2>
+      <p class="tour-body">${escapeHtml(mission.body)}</p>
+
+      <div class="tour-value-grid">
+        ${mission.values.map((v) => `<div class="tour-value-item">${v}</div>`).join('')}
+      </div>
+
+      ${mission.objective ? `
+        <div class="tour-objective ${tourObjectiveDone ? 'is-done' : ''}" id="tour-obj-box">
+          <span>${tourObjectiveDone ? 'Objective completed (+' + mission.xp + ' XP)' : 'Try it: ' + escapeHtml(mission.objective)}</span>
+          <span class="mono" style="font-weight:700;">${tourObjectiveDone ? 'DONE' : '+' + mission.xp + ' XP'}</span>
+        </div>
+      ` : ''}
+
+      ${isLast ? `
+        <div class="tour-badges">
+          ${tourState.badges.map((b) => `<span class="tour-badge"><span class="ti-led ti-led-active"></span>${escapeHtml(b)}</span>`).join('')}
+        </div>
+      ` : ''}
+
+      <div class="tour-footer">
+        <div class="tour-footer-left">
+          <button type="button" class="btn-ghost btn-sm" id="tour-sound-btn" aria-pressed="${tourState.soundEnabled}">Sound: ${tourState.soundEnabled ? 'On' : 'Off'}</button>
+          <button type="button" class="btn-ghost btn-sm" id="tour-skip-btn">${isLast ? 'Close' : 'Skip'}</button>
+        </div>
+        <div class="tour-footer-right">
+          ${tourStepIndex > 0 ? `<button type="button" class="btn-sm" id="tour-back-btn">Back</button>` : ''}
+          ${isLast
+            ? `<button type="button" class="btn-sm" id="tour-replay-btn">Replay</button>
+               <button type="button" class="btn-accent btn-sm" id="tour-cta-wizard">Get Started: Setup Wizard</button>`
+            : `<button type="button" class="btn-accent btn-sm" id="tour-next-btn">${tourStepIndex === 0 ? 'Start Mission' : 'Next Mission'}</button>`
+          }
+        </div>
+      </div>
+    `;
+
+    document.getElementById('tour-sound-btn').addEventListener('click', () => {
+      tourState.soundEnabled = !tourState.soundEnabled;
+      saveTourState();
+      const b = document.getElementById('tour-sound-btn');
+      b.setAttribute('aria-pressed', String(tourState.soundEnabled));
+      b.textContent = `Sound: ${tourState.soundEnabled ? 'On' : 'Off'}`;
+      if (tourState.soundEnabled) playTourChime();
+    });
+
+    document.getElementById('tour-skip-btn').addEventListener('click', endTour);
+    document.getElementById('tour-back-btn')?.addEventListener('click', () => {
+      tourStepIndex = Math.max(0, tourStepIndex - 1);
+      renderTourStep();
+    });
+    document.getElementById('tour-next-btn')?.addEventListener('click', () => {
+      awardMissionReward(mission);
+      tourStepIndex = Math.min(TOUR_MISSIONS.length - 1, tourStepIndex + 1);
+      renderTourStep();
+    });
+    document.getElementById('tour-replay-btn')?.addEventListener('click', () => {
+      tourStepIndex = 0;
+      renderTourStep();
+    });
+    document.getElementById('tour-cta-wizard')?.addEventListener('click', () => {
+      endTour();
+      openWizard();
+    });
+
+    if (mission.bindObjective && !tourObjectiveDone) {
+      tourCleanupFn = mission.bindObjective(() => {
+        if (tourObjectiveDone) return;
+        tourObjectiveDone = true;
+        awardMissionReward(mission);
+        const objBox = document.getElementById('tour-obj-box');
+        if (objBox) {
+          objBox.classList.add('is-done');
+          objBox.innerHTML = `<span>Objective completed (+${mission.xp} XP)</span><span class="mono" style="font-weight:700;">DONE</span>`;
+        }
+        const xpEl = card.querySelector('.tour-xp-pill');
+        if (xpEl) xpEl.textContent = `${tourState.xp} / 1000 XP`;
+        showToast('Mission Objective Complete', `Unlocked "${mission.badge}" (+${mission.xp} XP).`, 'ok');
+      });
+    }
+
+    requestAnimationFrame(() => {
+      if (mission.target) {
+        const el = document.querySelector(mission.target);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      setTimeout(() => positionSpotlight(mission.target), 120);
+    });
+  }
+
+  function startTour(fromStart = false) {
+    tourActive = true;
+    tourStepIndex = fromStart || tourState.completed ? 0 : Math.min(TOUR_MISSIONS.length - 1, tourState.currentStep || 0);
+    renderTourStep();
+  }
+
+  function endTour() {
+    tourActive = false;
+    if (tourCleanupFn) { tourCleanupFn(); tourCleanupFn = null; }
+    document.getElementById('tour-backdrop').hidden = true;
+    document.getElementById('tour-spotlight').hidden = true;
+    document.getElementById('tour-card').hidden = true;
+    saveTourState();
+  }
+
+  window.addEventListener('resize', () => {
+    if (tourActive) positionSpotlight(TOUR_MISSIONS[tourStepIndex]?.target);
+  });
+  window.addEventListener('scroll', () => {
+    if (tourActive) positionSpotlight(TOUR_MISSIONS[tourStepIndex]?.target);
+  }, { passive: true });
+  window.addEventListener('keydown', (e) => {
+    if (tourActive && e.key === 'Escape') endTour();
+  });
+
+  document.getElementById('btn-start-tour').addEventListener('click', () => startTour(true));
+  updateTourEntryLabel();
 
   syncSandboxControls();
   renderActiveView();
