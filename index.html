@@ -3345,20 +3345,29 @@ dialog::backdrop {
 
       <hr class="divider">
 
-      <!-- Rotary Discount Dial (0-50%, >10% requires Owner PIN for Staff) -->
-      <div class="ti-knob-module" style="margin-bottom:12px;">
-        <div class="ti-knob-stage">
-          <div class="ti-knob-scale" aria-hidden="true"></div>
-          <div class="ti-knob" id="knob-discount" role="slider" tabindex="0" aria-label="Discount percentage" aria-valuemin="0" aria-valuemax="50" aria-valuenow="${stagedDiscount}">
-            <div class="ti-knob-cap"><div class="ti-knob-indicator"></div></div>
-          </div>
-        </div>
-        <div class="ti-knob-meta">
-          <span class="ti-knob-title">Discount Dial (&gt;10% PIN)</span>
-          <span class="ti-knob-readout" id="knob-disc-val">${stagedDiscount}%</span>
-          <div style="display:flex; gap:6px; margin-top:3px;">
+      <!-- DJ Channel Fader + Direct Typing Input for Discount (0-50%, >10% requires Owner PIN for Staff) -->
+      <div class="ti-dj-fader-block" style="margin-bottom:12px;">
+        <div class="ti-dj-head">
+          <label for="disc-pct-input" class="ti-slider-label">Discount Fader (&gt;10% PIN)</label>
+          <div style="display:inline-flex; align-items:center; gap:6px;">
+            <div class="ti-dj-input-wrap">
+              <input id="disc-pct-input" class="ti-dj-num" type="number" min="0" max="50" step="1" value="${stagedDiscount}" aria-label="Discount percentage">
+              <span class="ti-dj-unit">%</span>
+            </div>
             <button type="button" class="btn-sm" id="btn-apply-disc">Apply ${stagedDiscount}%</button>
           </div>
+        </div>
+        <div class="ti-dj-deck">
+          <div class="ti-dj-ticks-top" aria-hidden="true"></div>
+          <input type="range" class="ti-dj-fader" id="fader-discount" min="0" max="50" step="1" value="${stagedDiscount}" aria-label="Discount percentage DJ fader">
+          <div class="ti-dj-ticks-bot" aria-hidden="true"></div>
+        </div>
+        <div class="ti-dj-scale-labels" aria-hidden="true">
+          <span>0%</span>
+          <span>10%</span>
+          <span>25%</span>
+          <span>40%</span>
+          <span>50%</span>
         </div>
       </div>
 
@@ -3391,14 +3400,20 @@ dialog::backdrop {
         </div>
 
         <div id="split-fields" hidden class="form-grid">
-          <div class="ti-slider-block">
-            <div class="ti-slider-head">
+          <div class="ti-dj-fader-block">
+            <div class="ti-dj-head">
               <span class="ti-slider-label">Cash / UPI Split Fader</span>
               <span class="ti-slider-val" id="split-fader-readout">Cash ₹0 / UPI ${formatINR(m.grandTotal)}</span>
             </div>
-            <div class="ti-slider-well">
-              <div class="ti-slider-ticks" aria-hidden="true"></div>
-              <input type="range" class="ti-slider" id="split-fader" min="0" max="${m.grandTotal}" step="10" value="0" aria-label="Cash portion of split payment">
+            <div class="ti-dj-deck">
+              <div class="ti-dj-ticks-top" aria-hidden="true"></div>
+              <input type="range" class="ti-dj-fader" id="split-fader" min="0" max="${m.grandTotal}" step="10" value="0" aria-label="Cash portion of split payment">
+              <div class="ti-dj-ticks-bot" aria-hidden="true"></div>
+            </div>
+            <div class="ti-dj-scale-labels" aria-hidden="true">
+              <span>100% UPI</span>
+              <span>50 / 50</span>
+              <span>100% Cash</span>
             </div>
           </div>
           <div class="form-row-2">
@@ -3459,17 +3474,25 @@ dialog::backdrop {
       });
     });
 
-    // Rotary discount dial wiring
-    const discValEl = document.getElementById('knob-disc-val');
+    // DJ discount fader + typing input wiring
+    const discInputEl = document.getElementById('disc-pct-input');
+    const discFaderEl = document.getElementById('fader-discount');
     const applyDiscBtn = document.getElementById('btn-apply-disc');
-    attachRotaryKnob(document.getElementById('knob-discount'), {
-      min: 0, max: 50, step: 5, value: stagedDiscount,
-      onChange: (v) => {
-        stagedDiscount = v;
-        discValEl.textContent = `${v}%`;
-        applyDiscBtn.textContent = `Apply ${v}%`;
-      }
+
+    const syncDiscUI = (val, syncInput = true, syncFader = true) => {
+      const clamped = Math.max(0, Math.min(50, Math.round(Number(val) || 0)));
+      stagedDiscount = clamped;
+      if (syncInput) discInputEl.value = String(clamped);
+      if (syncFader) discFaderEl.value = String(clamped);
+      applyDiscBtn.textContent = `Apply ${clamped}%`;
+    };
+
+    discFaderEl.addEventListener('input', () => syncDiscUI(discFaderEl.value, true, false));
+    discInputEl.addEventListener('input', () => {
+      const parsed = parseInt(discInputEl.value, 10);
+      if (!Number.isNaN(parsed)) syncDiscUI(parsed, false, true);
     });
+    discInputEl.addEventListener('blur', () => syncDiscUI(discInputEl.value, true, true));
 
     applyDiscBtn.addEventListener('click', () => {
       const pct = stagedDiscount;
@@ -3802,14 +3825,25 @@ dialog::backdrop {
       body.innerHTML = `
         <form id="gm-form" class="form-grid">
           <div class="field"><label for="gm-amt">Amount Paid (₹)</label><input id="gm-amt" type="number" min="50" value="500" required autofocus></div>
-          <div class="ti-slider-block">
-            <div class="ti-slider-head">
-              <span class="ti-slider-label">Bonus Credit Fader</span>
-              <span class="ti-slider-val" id="gm-bonus-val">₹50</span>
+          <div class="ti-dj-fader-block">
+            <div class="ti-dj-head">
+              <label for="gm-bonus-num" class="ti-slider-label">Bonus Credit Fader</label>
+              <div class="ti-dj-input-wrap">
+                <span class="ti-dj-unit">₹</span>
+                <input id="gm-bonus-num" class="ti-dj-num" type="number" min="0" max="500" step="5" value="50" aria-label="Bonus credit amount in rupees">
+              </div>
             </div>
-            <div class="ti-slider-well">
-              <div class="ti-slider-ticks" aria-hidden="true"></div>
-              <input id="gm-bonus" type="range" class="ti-slider" min="0" max="250" step="25" value="50" aria-label="Bonus credit amount">
+            <div class="ti-dj-deck">
+              <div class="ti-dj-ticks-top" aria-hidden="true"></div>
+              <input id="gm-bonus" type="range" class="ti-dj-fader" min="0" max="250" step="25" value="50" aria-label="Bonus credit DJ fader">
+              <div class="ti-dj-ticks-bot" aria-hidden="true"></div>
+            </div>
+            <div class="ti-dj-scale-labels" aria-hidden="true">
+              <span>₹0</span>
+              <span>₹50</span>
+              <span>₹125</span>
+              <span>₹200</span>
+              <span>₹250</span>
             </div>
           </div>
           <div class="dialog-actions">
@@ -3819,13 +3853,17 @@ dialog::backdrop {
         </form>
       `;
       const bonusInp = document.getElementById('gm-bonus');
-      const bonusVal = document.getElementById('gm-bonus-val');
-      bonusInp.addEventListener('input', () => { bonusVal.textContent = formatINR(bonusInp.value); });
+      const bonusNum = document.getElementById('gm-bonus-num');
+      bonusInp.addEventListener('input', () => { bonusNum.value = bonusInp.value; });
+      bonusNum.addEventListener('input', () => {
+        const v = Math.max(0, Math.min(250, Number(bonusNum.value) || 0));
+        bonusInp.value = String(v);
+      });
       document.getElementById('gm-cancel').addEventListener('click', () => dlg.close());
       document.getElementById('gm-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const amt = Math.max(0, Number(document.getElementById('gm-amt').value) || 0);
-        const bonus = Math.max(0, Number(bonusInp.value) || 0);
+        const bonus = Math.max(0, Number(bonusNum.value) || 0);
         g.wallet += amt + bonus;
         saveState(`Top up ${g.name}`);
         showToast('Wallet Credited', `Added ${formatINR(amt + bonus)} to ${g.name}.`, 'ok');
