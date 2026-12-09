@@ -1,0 +1,4751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kade — Titanium Control Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+/* Kade — Titanium Control · Tactile Industrial Interface Design
+ * Material hierarchy: Carbon Body -> Satin Gunmetal Panels -> Machined Titanium Controls -> Recessed Cavities -> Hardware LEDs
+ */
+
+:root {
+  /* Primary Surfaces — Restrained Titanium & Carbon Palette */
+  --ti-bg: #171A1D;
+  --ti-bg-secondary: #202428;
+  --ti-surface: #292E33;
+  --ti-surface-hover: #30363C;
+  --ti-recessed: #101316;
+  --ti-titanium: #AEB4BA;
+  --ti-aluminium: #D6D0C5;
+  --ti-gunmetal: #727981;
+  --ti-carbon: #25292D;
+
+  /* Text */
+  --ti-ink: #F0F0EC;
+  --ti-ink-secondary: #A8ADB0;
+  --ti-ink-muted: #777F85;
+  --ti-ink-dark: #14171A;
+
+  /* Accents — Used Sparingly */
+  --ti-champagne: #D59A53;
+  --ti-champagne-soft: rgba(213, 154, 83, 0.14);
+  --ti-champagne-border: rgba(213, 154, 83, 0.48);
+  --ti-copper: #B76F59;
+  --ti-sage: #A2B8A7;
+  --ti-sage-soft: rgba(162, 184, 167, 0.12);
+  --ti-sage-border: rgba(162, 184, 167, 0.42);
+  --ti-amber: #D9A44F;
+  --ti-amber-soft: rgba(217, 164, 79, 0.14);
+  --ti-amber-border: rgba(217, 164, 79, 0.48);
+  --ti-error: #C66B67;
+  --ti-error-soft: rgba(198, 107, 103, 0.15);
+  --ti-error-border: rgba(198, 107, 103, 0.48);
+
+  /* Metallic Borders, Highlights & Directional Shadows */
+  --ti-border: rgba(174, 180, 186, 0.14);
+  --ti-border-strong: rgba(214, 208, 197, 0.24);
+  --ti-bevel-top: rgba(214, 208, 197, 0.11);
+  --ti-bevel-bottom: rgba(0, 0, 0, 0.52);
+  --ti-shadow-panel: 0 12px 28px rgba(0, 0, 0, 0.42), 0 2px 5px rgba(0, 0, 0, 0.55);
+  --ti-shadow-well: inset 0 2px 6px rgba(0, 0, 0, 0.78), inset 0 0 0 1px rgba(0, 0, 0, 0.48), 0 1px 0 rgba(214, 208, 197, 0.07);
+  --ti-shadow-key: 0 4px 10px rgba(0, 0, 0, 0.52), 0 1px 2px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(214, 208, 197, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+  --ti-shadow-key-pressed: 0 1px 2px rgba(0, 0, 0, 0.6), inset 0 2px 5px rgba(0, 0, 0, 0.72), inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+  --ti-backdrop: rgba(10, 12, 14, 0.76);
+  --ti-transparent: rgba(0, 0, 0, 0);
+
+  /* Print / Thermal Receipt Tokens */
+  --ti-print-bg: #F8F7F4;
+  --ti-print-ink: #171A1D;
+  --ti-print-border: #8A9096;
+
+  /* Typography */
+  --font-sans: "Geist", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Geometry & Motion */
+  --radius-xs: 4px;
+  --radius-sm: 7px;
+  --radius-md: 11px;
+  --radius-lg: 14px;
+  --t-fast: 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  --t-med: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  max-width: 100%;
+  overflow-x: clip;
+  background-color: var(--ti-bg);
+  background-image:
+    repeating-linear-gradient(
+      0deg,
+      rgba(214, 208, 197, 0.012) 0px,
+      rgba(214, 208, 197, 0.012) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(174, 180, 186, 0.045), transparent 70%);
+  color: var(--ti-ink);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  color-scheme: dark;
+}
+
+button, input, select, textarea {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--ti-ink);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   PHYSICAL BUTTONS & CONTROLS
+   ========================================================================== */
+
+button {
+  cursor: pointer;
+  white-space: nowrap;
+  border: 1px solid var(--ti-border);
+  background: linear-gradient(180deg, #2C3137 0%, #22262B 100%);
+  color: var(--ti-ink);
+  border-radius: var(--radius-sm);
+  padding: 7px 12px;
+  font-weight: 500;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: inset 0 1px 0 var(--ti-bevel-top), 0 1px 2px rgba(0, 0, 0, 0.45);
+  transition: transform var(--t-fast), background var(--t-fast), border-color var(--t-fast), box-shadow var(--t-fast), color var(--t-fast);
+}
+
+button:hover:not(:disabled) {
+  background: linear-gradient(180deg, #333940 0%, #272C31 100%);
+  border-color: var(--ti-border-strong);
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: var(--ti-shadow-key-pressed);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--ti-champagne);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Machined Physical Push Buttons (Reserved for primary/important controls) */
+.btn-accent,
+.ti-btn-primary {
+  position: relative;
+  background: linear-gradient(180deg, #39342D 0%, #2A2620 48%, #211E1A 100%);
+  border: 1px solid var(--ti-champagne-border);
+  color: var(--ti-ink);
+  font-weight: 600;
+  padding: 9px 15px;
+  box-shadow:
+    0 5px 12px rgba(0, 0, 0, 0.55),
+    0 1px 2px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(213, 154, 83, 0.35),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.65);
+}
+
+.btn-accent::before,
+.ti-btn-primary::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ti-champagne);
+  box-shadow: 0 0 6px rgba(213, 154, 83, 0.65);
+  flex-shrink: 0;
+}
+
+.btn-accent:hover:not(:disabled),
+.ti-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #443D33 0%, #312C25 50%, #26221D 100%);
+  border-color: var(--ti-champagne);
+  color: var(--ti-ink);
+}
+
+.btn-accent:active:not(:disabled),
+.ti-btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.65),
+    inset 0 2px 5px rgba(0, 0, 0, 0.72),
+    inset 0 0 0 1px rgba(213, 154, 83, 0.25);
+}
+
+.ti-btn-secondary {
+  background: linear-gradient(180deg, #353B42 0%, #272C31 55%, #1F2327 100%);
+  border: 1px solid rgba(174, 180, 186, 0.28);
+  color: var(--ti-ink);
+  font-weight: 600;
+  padding: 9px 14px;
+  box-shadow: var(--ti-shadow-key);
+}
+
+.btn-danger,
+.ti-btn-destructive {
+  background: linear-gradient(180deg, #352526 0%, #281C1D 55%, #201617 100%);
+  border: 1px solid var(--ti-error-border);
+  color: var(--ti-error);
+  font-weight: 600;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(198, 107, 103, 0.22),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.55);
+}
+
+.btn-danger:hover:not(:disabled),
+.ti-btn-destructive:hover:not(:disabled) {
+  background: linear-gradient(180deg, #402A2B 0%, #302021 100%);
+  border-color: var(--ti-error);
+  color: var(--ti-ink);
+}
+
+.btn-ghost {
+  background: var(--ti-transparent);
+  border-color: var(--ti-transparent);
+  color: var(--ti-ink-secondary);
+  box-shadow: none;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(174, 180, 186, 0.08);
+  border-color: var(--ti-border);
+  color: var(--ti-ink);
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.btn-icon {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #32383E 0%, #22262B 100%);
+  border: 1px solid rgba(174, 180, 186, 0.26);
+  box-shadow: var(--ti-shadow-key);
+}
+
+/* ==========================================================================
+   HARDWARE INDICATOR LIGHTS (.ti-led)
+   ========================================================================== */
+
+.ti-led {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--ti-aluminium);
+  border: 1px solid rgba(0, 0, 0, 0.65);
+  box-shadow: 0 0 0 2px var(--ti-recessed), 0 0 0 3px rgba(174, 180, 186, 0.16);
+}
+
+.ti-led-available {
+  background: radial-gradient(circle at 35% 35%, #F4F2EE 0%, #B8B4AC 100%);
+  box-shadow: 0 0 0 2px var(--ti-recessed), 0 0 5px rgba(214, 208, 197, 0.35);
+}
+
+.ti-led-active,
+.ti-led-online {
+  background: radial-gradient(circle at 35% 35%, #C8DFCD 0%, var(--ti-sage) 100%);
+  box-shadow: 0 0 0 2px var(--ti-recessed), 0 0 7px rgba(162, 184, 167, 0.55);
+}
+
+.ti-led-ending {
+  background: radial-gradient(circle at 35% 35%, #F2C983 0%, var(--ti-champagne) 100%);
+  box-shadow: 0 0 0 2px var(--ti-recessed), 0 0 8px rgba(217, 164, 79, 0.65);
+  animation: ledPulse 2s ease-in-out infinite;
+}
+
+.ti-led-overtime,
+.ti-led-offline {
+  background: radial-gradient(circle at 35% 35%, #E39591 0%, var(--ti-error) 100%);
+  box-shadow: 0 0 0 2px var(--ti-recessed), 0 0 8px rgba(198, 107, 103, 0.65);
+}
+
+@keyframes ledPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* ==========================================================================
+   PHYSICAL TOGGLE SWITCHES (.ti-toggle)
+   ========================================================================== */
+
+.ti-toggle-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, #272C31 0%, #1E2226 100%);
+  border: 1px solid var(--ti-border);
+  box-shadow: inset 0 1px 0 var(--ti-bevel-top), 0 2px 5px rgba(0, 0, 0, 0.35);
+  flex: none;
+}
+
+.ti-toggle-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ti-ink-muted);
+  user-select: none;
+}
+
+.ti-toggle-opt {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ti-ink-muted);
+  transition: color var(--t-fast);
+  user-select: none;
+  white-space: nowrap;
+}
+
+.ti-toggle-opt.is-on {
+  color: var(--ti-ink);
+  font-weight: 600;
+}
+
+.ti-toggle-opt.is-champagne {
+  color: var(--ti-champagne);
+}
+
+.ti-toggle-opt.is-sage {
+  color: var(--ti-sage);
+}
+
+.ti-toggle-opt.is-error {
+  color: var(--ti-error);
+}
+
+.ti-switch {
+  position: relative;
+  width: 44px;
+  height: 22px;
+  padding: 0;
+  border-radius: 11px;
+  background: var(--ti-recessed);
+  border: 1px solid rgba(174, 180, 186, 0.22);
+  box-shadow: var(--ti-shadow-well);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.ti-switch:hover:not(:disabled) {
+  background: var(--ti-recessed);
+  border-color: var(--ti-border-strong);
+}
+
+.ti-switch:active:not(:disabled) {
+  transform: none;
+  box-shadow: var(--ti-shadow-well);
+}
+
+.ti-switch-thumb {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 16px;
+  border-radius: 8px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.22) 0px,
+      rgba(0, 0, 0, 0.22) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(180deg, #C7CCD1 0%, #8F969E 52%, #6D747C 100%);
+  border: 1px solid rgba(240, 240, 236, 0.35);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform var(--t-med), background var(--t-med);
+}
+
+.ti-switch[aria-checked="true"] .ti-switch-thumb {
+  transform: translateX(20px);
+}
+
+.ti-switch.accent-champagne[aria-checked="true"] {
+  border-color: var(--ti-champagne-border);
+}
+
+.ti-switch.accent-sage[aria-checked="true"] {
+  border-color: var(--ti-sage-border);
+}
+
+.ti-switch.accent-error[aria-checked="false"] {
+  border-color: var(--ti-error-border);
+}
+
+/* ==========================================================================
+   ROTARY KNOB CONTROL (.ti-knob)
+   ========================================================================== */
+
+.ti-knob-module {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--ti-recessed);
+  border: 1px solid var(--ti-border);
+  box-shadow: var(--ti-shadow-well);
+}
+
+.ti-knob-stage {
+  position: relative;
+  width: 66px;
+  height: 66px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ti-knob-scale {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from -135deg,
+    rgba(174, 180, 186, 0.38) 0deg 2deg,
+    transparent 2deg 18deg
+  );
+  -webkit-mask: radial-gradient(circle, transparent 62%, #000 63%, #000 100%);
+  mask: radial-gradient(circle, transparent 62%, #000 63%, #000 100%);
+  pointer-events: none;
+}
+
+.ti-knob {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  /* Machined aluminium knurled outer ring */
+  background:
+    repeating-conic-gradient(
+      from 0deg,
+      rgba(255, 255, 255, 0.14) 0deg 3deg,
+      rgba(0, 0, 0, 0.28) 3deg 6deg
+    ),
+    conic-gradient(
+      from 180deg,
+      #8E959C 0deg,
+      #D6D0C5 70deg,
+      #787F87 160deg,
+      #C2C7CC 250deg,
+      #8E959C 360deg
+    );
+  padding: 5px;
+  box-shadow:
+    0 6px 14px rgba(0, 0, 0, 0.72),
+    0 2px 4px rgba(0, 0, 0, 0.8),
+    inset 0 1px 1px rgba(255, 255, 255, 0.5);
+  transition: box-shadow var(--t-fast);
+}
+
+.ti-knob:active {
+  cursor: grabbing;
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.75),
+    inset 0 1px 1px rgba(255, 255, 255, 0.35);
+}
+
+.ti-knob-cap {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #31373E 0%, #1B1F23 68%, #131619 100%);
+  border: 1px solid rgba(0, 0, 0, 0.75);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(214, 208, 197, 0.25);
+  position: relative;
+  transform: rotate(var(--knob-angle, -135deg));
+  transition: transform 90ms linear;
+}
+
+.ti-knob-indicator {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 3px;
+  height: 10px;
+  margin-left: -1.5px;
+  border-radius: 2px;
+  background: var(--ti-champagne);
+  box-shadow: 0 0 6px rgba(213, 154, 83, 0.6);
+}
+
+.ti-knob-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ti-knob-title {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ti-ink-muted);
+}
+
+.ti-knob-readout {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ti-ink);
+}
+
+.ti-knob-hint {
+  font-size: 11px;
+  color: var(--ti-ink-muted);
+}
+
+/* ==========================================================================
+   RECESSED INDUSTRIAL SLIDER (.ti-slider)
+   ========================================================================== */
+
+.ti-slider-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, #24292E 0%, #1C2024 100%);
+  border: 1px solid var(--ti-border);
+  box-shadow: inset 0 1px 0 var(--ti-bevel-top);
+}
+
+.ti-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.ti-slider-label {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ti-ink-muted);
+}
+
+.ti-slider-val {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--ti-champagne);
+}
+
+.ti-slider-well {
+  position: relative;
+  padding: 10px 6px 4px;
+}
+
+.ti-slider-ticks {
+  position: absolute;
+  top: 2px;
+  inset-inline: 10px;
+  height: 5px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(174, 180, 186, 0.35) 0px,
+    rgba(174, 180, 186, 0.35) 1px,
+    transparent 1px,
+    transparent 10%
+  );
+  pointer-events: none;
+}
+
+input[type="range"].ti-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--ti-recessed);
+  border: 1px solid rgba(174, 180, 186, 0.16);
+  box-shadow: var(--ti-shadow-well);
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].ti-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 26px;
+  height: 20px;
+  border-radius: 4px;
+  background:
+    linear-gradient(90deg, transparent 44%, var(--ti-champagne) 44%, var(--ti-champagne) 56%, transparent 56%),
+    linear-gradient(180deg, #D0D4D8 0%, #99A0A8 48%, #6E757D 100%);
+  border: 1px solid rgba(240, 240, 236, 0.45);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  cursor: grab;
+  transition: transform var(--t-fast);
+}
+
+input[type="range"].ti-slider::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(0.97);
+}
+
+input[type="range"].ti-slider::-moz-range-thumb {
+  width: 26px;
+  height: 20px;
+  border-radius: 4px;
+  background:
+    linear-gradient(90deg, transparent 44%, var(--ti-champagne) 44%, var(--ti-champagne) 56%, transparent 56%),
+    linear-gradient(180deg, #D0D4D8 0%, #99A0A8 48%, #6E757D 100%);
+  border: 1px solid rgba(240, 240, 236, 0.45);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.78);
+  cursor: grab;
+}
+
+/* DJ Console Fader + Direct Typing Readout */
+.ti-dj-fader-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 11px 12px 10px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, #252A2F 0%, #1B1F23 100%);
+  border: 1px solid var(--ti-border-strong);
+  box-shadow: inset 0 1px 0 var(--ti-bevel-top), 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.ti-dj-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ti-dj-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px 3px 5px;
+  border-radius: var(--radius-xs);
+  background: var(--ti-recessed);
+  border: 1px solid var(--ti-border);
+  box-shadow: var(--ti-shadow-well);
+}
+
+.ti-dj-input-wrap:focus-within {
+  border-color: var(--ti-champagne);
+}
+
+.ti-dj-num {
+  width: 56px;
+  padding: 2px 4px;
+  border: none;
+  background: var(--ti-transparent);
+  color: var(--ti-ink);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: right;
+  outline: none;
+}
+
+.ti-dj-unit {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ti-ink-muted);
+}
+
+.ti-dj-hrs {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ti-champagne);
+}
+
+.ti-dj-deck {
+  position: relative;
+  padding: 14px 4px;
+}
+
+.ti-dj-ticks-top,
+.ti-dj-ticks-bot {
+  position: absolute;
+  inset-inline: 16px;
+  height: 7px;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(214, 208, 197, 0.34) 0px,
+    rgba(214, 208, 197, 0.34) 1px,
+    transparent 1px,
+    transparent calc(100% / 14)
+  );
+}
+
+.ti-dj-ticks-top { top: 2px; }
+.ti-dj-ticks-bot { bottom: 2px; }
+
+input[type="range"].ti-dj-fader {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #090B0D 0%, #14181C 100%);
+  border: 1px solid rgba(174, 180, 186, 0.16);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(214, 208, 197, 0.09);
+  outline: none;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+}
+
+input[type="range"].ti-dj-fader::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 34px;
+  height: 24px;
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg, transparent 45%, var(--ti-champagne) 45%, var(--ti-champagne) 55%, transparent 55%),
+    linear-gradient(90deg, #5E656D 0%, #AEB4BA 18%, #D6D0C5 38%, #8F969E 50%, #D6D0C5 62%, #AEB4BA 82%, #5E656D 100%);
+  border: 1px solid rgba(240, 240, 236, 0.5);
+  box-shadow:
+    0 5px 12px rgba(0, 0, 0, 0.85),
+    0 1px 2px rgba(0, 0, 0, 0.9),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -2px 2px rgba(0, 0, 0, 0.45);
+  cursor: grab;
+  transition: transform var(--t-fast);
+}
+
+input[type="range"].ti-dj-fader::-webkit-slider-thumb:active {
+  cursor: grabbing;
+  transform: scale(0.97);
+}
+
+input[type="range"].ti-dj-fader::-moz-range-thumb {
+  width: 34px;
+  height: 24px;
+  border-radius: 3px;
+  background:
+    linear-gradient(90deg, transparent 45%, var(--ti-champagne) 45%, var(--ti-champagne) 55%, transparent 55%),
+    linear-gradient(90deg, #5E656D 0%, #AEB4BA 18%, #D6D0C5 38%, #8F969E 50%, #D6D0C5 62%, #AEB4BA 82%, #5E656D 100%);
+  border: 1px solid rgba(240, 240, 236, 0.5);
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.85);
+  cursor: grab;
+}
+
+.ti-dj-scale-labels {
+  display: flex;
+  justify-content: space-between;
+  padding-inline: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ti-ink-muted);
+  user-select: none;
+}
+
+/* ==========================================================================
+   PRECISION INSTRUMENT NAVIGATION HEADER
+   ========================================================================== */
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: linear-gradient(180deg, #252A2F 0%, #1D2125 100%);
+  border-bottom: 1px solid var(--ti-border-strong);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 16px;
+  max-width: 1560px;
+  margin-inline: auto;
+}
+
+.brand-cluster {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  padding-right: 12px;
+  border-right: 1px solid var(--ti-border);
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 14.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ti-ink);
+  white-space: nowrap;
+}
+
+.brand-emblem {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #3A4047 0%, #202429 100%);
+  border: 1px solid var(--ti-champagne-border);
+  box-shadow: inset 0 1px 0 rgba(214, 208, 197, 0.25), 0 2px 5px rgba(0, 0, 0, 0.5);
+}
+
+.brand-emblem-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--ti-champagne);
+  box-shadow: 0 0 6px rgba(213, 154, 83, 0.65);
+}
+
+.sandbox-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  padding: 3px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--ti-recessed);
+  border: 1px solid var(--ti-border);
+  color: var(--ti-ink-muted);
+  box-shadow: var(--ti-shadow-well);
+  white-space: nowrap;
+}
+
+/* Precision Nav Bar */
+.nav-scroll {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: inline proximity;
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--ti-recessed);
+  border: 1px solid var(--ti-border);
+  box-shadow: var(--ti-shadow-well);
+}
+
+.nav-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-btn {
+  position: relative;
+  flex: none;
+  scroll-snap-align: start;
+  background: var(--ti-transparent);
+  border: 1px solid var(--ti-transparent);
+  box-shadow: none;
+  color: var(--ti-ink-secondary);
+  padding: 6px 11px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.nav-btn svg {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.78;
+  flex-shrink: 0;
+}
+
+.nav-btn:hover {
+  color: var(--ti-ink);
+  background: rgba(174, 180, 186, 0.07);
+  border-color: var(--ti-transparent);
+}
+
+.nav-btn[aria-current="page"] {
+  color: var(--ti-ink);
+  background: linear-gradient(180deg, #32383F 0%, #252A2F 100%);
+  border-color: rgba(214, 208, 197, 0.2);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(214, 208, 197, 0.16);
+}
+
+.nav-btn[aria-current="page"] svg {
+  color: var(--ti-champagne);
+  opacity: 1;
+}
+
+.nav-btn[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 10px;
+  inset-block-end: -1px;
+  border-block-end: 2px solid var(--ti-champagne);
+}
+
+.pro-tag {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--ti-champagne-soft);
+  color: var(--ti-champagne);
+  border: 1px solid var(--ti-champagne-border);
+  letter-spacing: 0.04em;
+}
+
+.pro-tag.locked {
+  background: var(--ti-recessed);
+  color: var(--ti-ink-muted);
+  border-color: var(--ti-border);
+}
+
+/* System Console Control Strip */
+.sandbox-strip {
+  border-top: 1px solid var(--ti-border);
+  background: linear-gradient(180deg, #1B1F23 0%, #15181B 100%);
+}
+
+.sandbox-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 16px;
+  max-width: 1560px;
+  margin-inline: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sandbox-inner::-webkit-scrollbar {
+  display: none;
+}
+
+.sandbox-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.clock-bezel {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ti-aluminium);
+  padding: 4px 9px;
+  border-radius: var(--radius-xs);
+  background: var(--ti-recessed);
+  border: 1px solid var(--ti-border);
+  box-shadow: var(--ti-shadow-well);
+}
+
+.alert-badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--ti-error);
+  color: var(--ti-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+.offline-banner {
+  background: var(--ti-amber-soft);
+  border-top: 1px solid var(--ti-amber-border);
+  color: var(--ti-amber);
+  padding: 6px 14px;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.offline-banner[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   MAIN WORKSPACE & SECTION HEADERS
+   ========================================================================== */
+
+.workspace-main {
+  max-width: 1560px;
+  margin-inline: auto;
+  padding: 18px 16px 52px;
+  min-height: calc(100dvh - 118px);
+}
+
+.view-panel[hidden] {
+  display: none;
+}
+
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ti-border);
+}
+
+.section-head-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ti-ink);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.section-sub {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--ti-ink-secondary);
+}
+
+.section-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   FLOOR CONSOLE — EQUIPMENT MODULES
+   ========================================================================== */
+
+.floor-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (min-width: 980px) {
+  .floor-layout.has-inspector {
+    grid-template-columns: minmax(0, 1fr) 405px;
+  }
+}
+
+.floor-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, #23272C 0%, #1C2024 100%);
+  border: 1px solid var(--ti-border);
+  box-shadow: inset 0 1px 0 var(--ti-bevel-top);
+}
+
+.filter-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  max-width: 100%;
+}
+
+.filter-pills::-webkit-scrollbar {
+  display: none;
+}
+
+.pill-btn {
+  padding: 5px 11px;
+  font-size: 12px;
+  border-radius: var(--radius-xs);
+  background: var(--ti-recessed);
+  border: 1px solid var(--ti-border);
+  color: var(--ti-ink-secondary);
+  box-shadow: var(--ti-shadow-well);
+  flex: none;
+}
+
+.pill-btn[aria-pressed="true"] {
+  background: linear-gradient(180deg, #353B42 0%, #262B30 100%);
+  border-color: var(--ti-champagne-border);
+  color: var(--ti-champagne);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(213, 154, 83, 0.25);
+}
+
+.status-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  color: var(--ti-ink-secondary);
+}
+
+.status-dot-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+/* Station Grid — Strict minmax(0, 1fr) */
+.station-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 480px) {
+  .station-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 760px) {
+  .station-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1240px) {
+  .station-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .floor-layout.has-inspector .station-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Individual Equipment Module Card */
+.station-card {
+  text-align: left;
+  width: 100%;
+  white-space: normal;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, #2B3036 0%, #22262B 100%);
+  border: 1px solid var(--ti-border);
+  box-shadow:
+    0 8px 20px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 var(--ti-bevel-top),
+    inset 0 -1px 0 var(--ti-bevel-bottom);
+  min-height: 142px;
+  min-width: 0;
+  position: relative;
+  transition: transform var(--t-med), border-color var(--t-med), box-shadow var(--t-med), background var(--t-med);
+}
+
+.station-card:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(180deg, #31373E 0%, #262B30 100%);
+  border-color: var(--ti-border-strong);
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(214, 208, 197, 0.18);
+}
+
+.station-card:active {
+  transform: translateY(0px);
+}
+
+.station-card.is-selected {
+  border-color: var(--ti-champagne);
+  box-shadow:
+    0 0 0 1px var(--ti-champagne-border),
+    0 12px 26px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(213, 154, 83, 0.3);
+}
+
+.station-card.state-active {
+  border-color: var(--ti-sage-border);
+}
+
+.station-card.state-ending {
+  border-color: var(--ti-amber-border);
+}
+
+.station-card.state-overtime {
+  border-color: var(--ti-error-border);
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.station-id-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.station-id {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 13.5px;
+  letter-spacing: 0.03em;
+  color: var(--ti-ink);
+  white-space: nowrap;
+}
+
+.station-type-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--ti-recessed);
+  border: 1px solid var(--ti-border);
+  color: var(--ti-ink-muted);
+}
+
+.status-chip {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--ti-recessed);
+  border: 1px solid var(--ti-border);
+  color: var(--ti-ink-secondary);
+}
+
+.chip-active {
+  color: var(--ti-sage);
+  border-color: var(--ti-sage-border);
+}
+
+.chip-ending {
+  color: var(--ti-champagne);
+  border-color: var(--ti-amber-border);
+}
+
+.chip-overtime {
+  color: var(--ti-error);
+  border-color: var(--ti-error-border);
+}
+
+/* Recessed Instrument Display Readout */
+.card-readout {
+  padding: 9px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--ti-recessed);
+  border: 1px solid rgba(174, 180, 186, 0.1);
+  box-shadow: var(--ti-shadow-well);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.card-timer {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ti-ink);
+}
+
+.station-card.state-active .card-timer {
+  color: var(--ti-sage);
+}
+
+.station-card.state-ending .card-timer {
+  color: var(--ti-champagne);
+}
+
+.station-card.state-overtime .card-timer {
+  color: var(--ti-error);
+}
+
+.card-gamer {
+  font-size: 12px;
+  color: var(--ti-ink-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--ti-ink-muted);
+}
+
+.card-bill {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--ti-aluminium);
+}
+
+.card-booking-flag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--ti-champagne);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   INLINE CONTEXTUAL INSPECTOR DRAWER
+   ========================================================================== */
+
+.inspector-pane {
+  background: linear-gradient(180deg, #272C32 0%, #1E2227 100%);
+  border: 1px solid var(--ti-border-strong);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  position: sticky;
+  top: 120px;
+  max-height: calc(100dvh - 134px);
+  overflow-y: auto;
+  min-width: 0;
+  box-shadow: var(--ti-shadow-panel), inset 0 1px 0 var(--ti-bevel-top);
+}
+
+.inspector-pane[hidden] {
+  display: none;
+}
+
+@media (max-width: 979px) {
+  .inspector-pane {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    top: auto;
+    max-height: 86dvh;
+    z-index: 60;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: none;
+    box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.78);
+  }
+}
+
+.inspector-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--ti-border);
+}
+
+.inspector-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* ==========================================================================
+   SATIN GUNMETAL PANELS, FORMS & INSTRUMENT TILES
+   ========================================================================== */
+
+.panel {
+  background: linear-gradient(180deg, #262B30 0%, #1F2328 100%);
+  border: 1px solid var(--ti-border);
+  border-radius: var(--radius-md);
+  padding: 15px;
+  min-width: 0;
+  box-shadow: var(--ti-shadow-panel), inset 0 1px 0 var(--ti-bevel-top);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--ti-border);
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+@media (min-width: 780px) {
+  .grid-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 680px) {
+  .grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.grid-4 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 760px) {
+  .grid-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+}
+
+.form-row-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+@media (min-width: 440px) {
+  .form-row-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ti-ink-muted);
+  font-weight: 500;
+}
+
+/* Recessed Input & Machined Dropdown Surfaces */
+.field input,
+.field select,
+.field textarea,
+select.ti-select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--ti-border);
+  background-color: var(--ti-recessed);
+  color: var(--ti-ink);
+  box-shadow: var(--ti-shadow-well);
+  transition: border-color var(--t-fast);
+}
+
+.field select,
+select.ti-select {
+  background-image: linear-gradient(180deg, #1A1E22 0%, #121518 100%);
+  border-color: rgba(174, 180, 186, 0.22);
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: var(--ti-champagne);
+}
+
+/* Instrument Stat Tiles */
+.stat-tile {
+  background: var(--ti-recessed);
+  border: 1px solid var(--ti-border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  min-width: 0;
+  box-shadow: var(--ti-shadow-well);
+}
+
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ti-ink-muted);
+  margin-bottom: 4px;
+}
+
+.stat-val {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ti-ink);
+  overflow-wrap: anywhere;
+}
+
+.kv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ti-ink-secondary);
+}
+
+.kv-row.total {
+  padding-top: 9px;
+  margin-top: 4px;
+  border-top: 1px solid var(--ti-border-strong);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ti-ink);
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid var(--ti-border);
+  margin: 12px 0;
+}
+
+/* ==========================================================================
+   RESPONSIVE DATA TABLES
+   ========================================================================== */
+
+.table-wrapper {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  border: 1px solid var(--ti-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--ti-recessed);
+  box-shadow: var(--ti-shadow-well);
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+table.data-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, #272C31 0%, #202429 100%);
+  color: var(--ti-ink-muted);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: left;
+  padding: 9px 11px;
+  border-bottom: 1px solid var(--ti-border-strong);
+  white-space: nowrap;
+}
+
+table.data-table tbody td,
+table.data-table tbody th {
+  padding: 9px 11px;
+  border-bottom: 1px solid rgba(174, 180, 186, 0.08);
+  text-align: left;
+  font-weight: 400;
+  vertical-align: middle;
+}
+
+table.data-table tbody tr:hover {
+  background: rgba(174, 180, 186, 0.04);
+}
+
+table.data-table tbody tr:last-child td,
+table.data-table tbody tr:last-child th {
+  border-bottom: none;
+}
+
+@container (width < 560px) {
+  table.data-table,
+  table.data-table thead,
+  table.data-table tbody,
+  table.data-table tr,
+  table.data-table th,
+  table.data-table td {
+    display: block;
+  }
+
+  table.data-table thead {
+    display: none;
+  }
+
+  table.data-table tbody tr {
+    padding: 10px;
+    border-bottom: 1px solid var(--ti-border);
+  }
+
+  table.data-table tbody td,
+  table.data-table tbody th {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 0;
+    border-bottom: none;
+    text-align: right;
+  }
+
+  table.data-table tbody td::before,
+  table.data-table tbody th::before {
+    content: attr(data-label);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    color: var(--ti-ink-muted);
+    font-weight: 500;
+    text-align: left;
+    flex-shrink: 0;
+  }
+}
+
+/* ==========================================================================
+   PRO GATE, DIALOGS, TOASTS, F&B & THERMAL RECEIPT
+   ========================================================================== */
+
+.pro-gate {
+  background: linear-gradient(180deg, #262B30 0%, #1D2126 100%);
+  border: 1px solid var(--ti-champagne-border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  max-width: 580px;
+  box-shadow: var(--ti-shadow-panel);
+}
+
+.pro-gate h3 {
+  margin: 0;
+  font-size: 15.5px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.pro-gate p {
+  margin: 0;
+  color: var(--ti-ink-secondary);
+  font-size: 13px;
+}
+
+dialog {
+  background: linear-gradient(180deg, #292E34 0%, #1E2227 100%);
+  color: var(--ti-ink);
+  border: 1px solid var(--ti-border-strong);
+  border-radius: var(--radius-lg);
+  padding: 0;
+  max-width: min(530px, calc(100vw - 24px));
+  width: 100%;
+  margin: auto;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), inset 0 1px 0 var(--ti-bevel-top);
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: var(--ti-backdrop);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.dialog-box {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ti-border);
+}
+
+.dialog-title {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--ti-border);
+}
+
+.toast-stack {
+  position: fixed;
+  inset-inline-end: 14px;
+  inset-block-end: 14px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: min(360px, calc(100vw - 28px));
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  background: linear-gradient(180deg, #2D3339 0%, #21262B 100%);
+  border: 1px solid var(--ti-border-strong);
+  border-inline-start: 3px solid var(--ti-champagne);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 12.5px;
+  color: var(--ti-ink);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.toast.toast-alert { border-inline-start-color: var(--ti-error); }
+.toast.toast-ok { border-inline-start-color: var(--ti-sage); }
+.toast-title { font-weight: 600; font-size: 12.5px; }
+.toast-body { color: var(--ti-ink-secondary); font-size: 12px; }
+
+/* Tactile F&B Keys */
+.fnb-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.fnb-chip {
+  justify-content: space-between;
+  padding: 8px 10px;
+  background: linear-gradient(180deg, #2C3238 0%, #21262B 100%);
+  border: 1px solid rgba(174, 180, 186, 0.2);
+  box-shadow: 0 3px 7px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(214, 208, 197, 0.14);
+  font-size: 12px;
+}
+
+.sim-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--ti-recessed);
+  border: 1px solid var(--ti-border);
+  box-shadow: var(--ti-shadow-well);
+}
+
+.notice-box {
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  border: 1px solid var(--ti-border);
+  background: var(--ti-recessed);
+  color: var(--ti-ink-secondary);
+}
+
+.notice-warn {
+  background: var(--ti-amber-soft);
+  border-color: var(--ti-amber-border);
+  color: var(--ti-amber);
+}
+
+.notice-danger {
+  background: var(--ti-error-soft);
+  border-color: var(--ti-error-border);
+  color: var(--ti-error);
+}
+
+.notice-ok {
+  background: var(--ti-sage-soft);
+  border-color: var(--ti-sage-border);
+  color: var(--ti-sage);
+}
+
+.seg-control {
+  display: inline-flex;
+  align-items: center;
+  background: var(--ti-recessed);
+  border: 1px solid var(--ti-border);
+  border-radius: var(--radius-sm);
+  padding: 2px;
+  gap: 2px;
+  box-shadow: var(--ti-shadow-well);
+}
+
+.seg-btn {
+  border: 1px solid var(--ti-transparent);
+  background: var(--ti-transparent);
+  box-shadow: none;
+  color: var(--ti-ink-muted);
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 500;
+  border-radius: 4px;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: linear-gradient(180deg, #333940 0%, #262B30 100%);
+  border-color: var(--ti-champagne-border);
+  color: var(--ti-champagne);
+}
+
+.receipt-paper {
+  background-color: var(--ti-print-bg);
+  color: var(--ti-print-ink);
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  padding: 14px 12px;
+  border-radius: 4px;
+  margin-inline: auto;
+  font-size: 12px;
+  line-height: 1.45;
+  width: 100%;
+  max-width: 280px;
+  border: 1px dashed var(--ti-print-border);
+}
+
+.receipt-paper.width-80 { max-width: 360px; }
+.receipt-center { text-align: center; }
+.receipt-hr { border: none; border-top: 1px dashed var(--ti-print-border); margin: 8px 0; }
+.receipt-row { display: flex; justify-content: space-between; gap: 8px; }
+
+.alert-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--ti-recessed);
+  border: 1px solid var(--ti-border);
+  border-inline-start: 3px solid var(--ti-error);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.alert-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ti-ink-muted);
+  font-family: var(--font-mono);
+}
+
+.wizard-steps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.wiz-step {
+  padding: 4px 9px;
+  border-radius: 4px;
+  background: var(--ti-recessed);
+  border: 1px solid var(--ti-border);
+  color: var(--ti-ink-muted);
+}
+
+.wiz-step.active {
+  background: var(--ti-champagne-soft);
+  border-color: var(--ti-champagne-border);
+  color: var(--ti-champagne);
+}
+
+.phys-input-num {
+  width: 78px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--ti-border-strong);
+  background: var(--ti-bg);
+  color: var(--ti-ink);
+  font-family: var(--font-mono);
+  box-shadow: var(--ti-shadow-well);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Mobile Responsive Hard Floor (320 / 375 / 414 / 768 px) */
+@media (max-width: 820px) {
+  .header-bar {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+  .brand-cluster {
+    border-right: none;
+    padding-right: 0;
+  }
+  .nav-scroll {
+    order: 3;
+    flex: 1 0 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .section-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .header-bar,
+  .sandbox-inner {
+    padding: 7px 10px;
+  }
+  .workspace-main {
+    padding: 14px 10px 44px;
+  }
+  .sandbox-pill {
+    display: none;
+  }
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #receipt-dialog,
+  #receipt-dialog .receipt-paper,
+  #receipt-dialog .receipt-paper * { visibility: visible; }
+  #receipt-dialog {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: var(--ti-print-bg);
+    max-width: none;
+    box-shadow: none;
+  }
+  #receipt-dialog .no-print { display: none; }
+  #receipt-dialog .receipt-paper { border: none; margin: 0; padding: 4mm; }
+}
+  </style>
+</head>
+<body>
+
+  <!-- Precision Instrument Navigation & Hardware Console Header -->
+  <header class="app-header">
+    <div class="header-bar">
+      <div class="brand-cluster">
+        <span class="brand-mark">
+          <span class="brand-emblem" aria-hidden="true"><span class="brand-emblem-dot"></span></span>
+          Kade
+        </span>
+        <span class="sandbox-pill">TI-CONTROL</span>
+      </div>
+
+      <nav class="nav-scroll" aria-label="Primary workspace views">
+        <button type="button" class="nav-btn" data-view="floor" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Floor
+        </button>
+        <button type="button" class="nav-btn" data-view="bookings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+          Bookings
+        </button>
+        <button type="button" class="nav-btn" data-view="wallets">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M16 12h5"/></svg>
+          Wallets
+        </button>
+        <button type="button" class="nav-btn" data-view="shift">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></svg>
+          Shift &amp; Stock
+        </button>
+        <button type="button" class="nav-btn" data-view="audit">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>
+          Audit <span class="pro-tag" id="nav-tag-audit">PRO</span>
+        </button>
+        <button type="button" class="nav-btn" data-view="reports">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg>
+          Reports <span class="pro-tag" id="nav-tag-reports">PRO</span>
+        </button>
+      </nav>
+
+      <div class="sandbox-group">
+        <button type="button" class="btn-sm" id="btn-open-wizard">Setup Wizard</button>
+        <button type="button" class="btn-sm" id="btn-open-alerts" aria-label="Owner Push Alerts">
+          Alerts <span class="alert-badge" id="alert-count-badge">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Physical Hardware Toggle Console Strip -->
+    <div class="sandbox-strip">
+      <div class="sandbox-inner">
+        <div class="sandbox-group">
+          <!-- Role Physical Switch -->
+          <div class="ti-toggle-wrap">
+            <span class="ti-toggle-label">Role</span>
+            <span class="ti-toggle-opt" id="lbl-role-staff">Staff</span>
+            <button type="button" class="ti-switch accent-champagne" id="sw-role" role="switch" aria-checked="true" aria-label="Toggle Role between Staff and Owner">
+              <span class="ti-switch-thumb"></span>
+            </button>
+            <span class="ti-toggle-opt is-on is-champagne" id="lbl-role-owner">Owner</span>
+          </div>
+
+          <!-- Plan Physical Switch -->
+          <div class="ti-toggle-wrap">
+            <span class="ti-toggle-label">Tier</span>
+            <span class="ti-toggle-opt" id="lbl-plan-base">Base ₹399</span>
+            <button type="button" class="ti-switch accent-champagne" id="sw-plan" role="switch" aria-checked="true" aria-label="Toggle Plan between Base and Pro">
+              <span class="ti-switch-thumb"></span>
+            </button>
+            <span class="ti-toggle-opt is-on is-champagne" id="lbl-plan-pro">Pro ₹799</span>
+          </div>
+
+          <!-- Network Physical Switch -->
+          <div class="ti-toggle-wrap">
+            <span class="ti-led ti-led-online" id="led-network" aria-hidden="true"></span>
+            <span class="ti-toggle-opt" id="lbl-net-off">Offline</span>
+            <button type="button" class="ti-switch accent-sage accent-error" id="sw-net" role="switch" aria-checked="true" aria-label="Toggle Network Online or Offline">
+              <span class="ti-switch-thumb"></span>
+            </button>
+            <span class="ti-toggle-opt is-on is-sage" id="lbl-net-on">Online</span>
+          </div>
+        </div>
+
+        <div class="sandbox-group">
+          <span class="clock-bezel" id="header-clock">--:--:--</span>
+          <span class="sandbox-pill" id="queue-badge" hidden>0 queued</span>
+          <button type="button" class="btn-ghost btn-sm" id="btn-reset-sandbox">Reset Demo</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="offline-banner" id="offline-banner" hidden>
+      <span class="ti-led ti-led-ending" aria-hidden="true"></span>
+      <span>Broadband offline — active timers continue locally from UTC timestamps. Mutations queued in localStorage (<span class="mono" id="offline-queue-count">0</span> pending).</span>
+    </div>
+  </header>
+
+  <main class="workspace-main">
+
+    <!-- VIEW 1: FLOOR — THE MAIN CONTROL CONSOLE -->
+    <section class="view-panel" id="view-floor" aria-label="Live Floor Control Console">
+      <div class="section-head">
+        <div class="section-head-text">
+          <h1 class="section-title" id="lounge-heading">Sandbox Lounge — Koramangala</h1>
+          <p class="section-sub">Select any equipment module to start a session, dial duration or discount, add F&amp;B items, or settle billing.</p>
+        </div>
+        <div class="section-actions">
+          <button type="button" class="btn-sm" id="btn-help-overtime-top">? Overtime Rules</button>
+        </div>
+      </div>
+
+      <div class="floor-toolbar">
+        <div class="filter-pills" role="group" aria-label="Filter stations by type">
+          <button type="button" class="pill-btn" data-filter="ALL" aria-pressed="true">All</button>
+          <button type="button" class="pill-btn" data-filter="PC" aria-pressed="false">PC</button>
+          <button type="button" class="pill-btn" data-filter="PS5" aria-pressed="false">PS5</button>
+          <button type="button" class="pill-btn" data-filter="VR" aria-pressed="false">VR</button>
+          <button type="button" class="pill-btn" data-filter="SNK" aria-pressed="false">Snooker</button>
+        </div>
+        <div class="status-summary" id="floor-status-summary"></div>
+      </div>
+
+      <div class="floor-layout" id="floor-layout">
+        <div class="station-grid" id="station-grid"></div>
+        <aside class="inspector-pane" id="station-inspector" hidden aria-label="Session and Billing Inspector"></aside>
+      </div>
+    </section>
+
+    <!-- VIEW 2: COUNTER BOOKING QUEUE -->
+    <section class="view-panel" id="view-bookings" hidden aria-label="Counter Booking Queue">
+      <div class="section-head">
+        <div class="section-head-text">
+          <h1 class="section-title">Counter Booking Queue</h1>
+          <p class="section-sub">Log walk-in or phone reservations. Starting a walk-in within 15 minutes of a booking triggers a conflict alert.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">New Reservation</h2>
+          </div>
+          <form id="booking-form" class="form-grid">
+            <div class="form-row-2">
+              <div class="field">
+                <label for="bk-mobile">10-Digit Mobile</label>
+                <input id="bk-mobile" type="tel" inputmode="numeric" maxlength="10" placeholder="9845011223" required>
+              </div>
+              <div class="field">
+                <label for="bk-name">Gamer Name</label>
+                <input id="bk-name" type="text" placeholder="e.g. Rohan Verma" required>
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="bk-station">Station Module</label>
+                <select id="bk-station" required></select>
+              </div>
+              <div class="field">
+                <label for="bk-start-offset">Start Window</label>
+                <select id="bk-start-offset">
+                  <option value="8">In 8 mins (triggers 15m warning)</option>
+                  <option value="12">In 12 mins (triggers 15m warning)</option>
+                  <option value="30">In 30 mins</option>
+                  <option value="60">In 1 hour</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="bk-duration">Duration</label>
+              <select id="bk-duration">
+                <option value="60">1 Hour</option>
+                <option value="120">2 Hours</option>
+                <option value="180">3 Hours</option>
+              </select>
+            </div>
+            <div>
+              <button type="submit" class="btn-accent">Add to Queue</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Upcoming Reservations</h2>
+          </div>
+          <div class="table-wrapper" tabindex="0" role="region" aria-label="Upcoming Reservations">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Station</th>
+                  <th>Gamer</th>
+                  <th>Start</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="bookings-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: GAMER WALLETS & KHATA LEDGER -->
+    <section class="view-panel" id="view-wallets" hidden aria-label="Gamer Wallets and Khata Ledger">
+      <div class="section-head">
+        <div class="section-head-text">
+          <h1 class="section-title">Gamer Wallets &amp; Khata Ledger</h1>
+          <p class="section-sub">Search by 10-digit mobile or name to top up prepaid wallets or settle khata dues within owner credit limits.</p>
+        </div>
+        <div class="section-actions">
+          <button type="button" class="btn-accent btn-sm" id="btn-add-gamer">Add Gamer</button>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:14px;">
+        <div class="form-row-2">
+          <div class="field">
+            <label for="wallet-search">Instant Search (Mobile or Name)</label>
+            <input id="wallet-search" type="search" placeholder="Type 98450 or Aarav...">
+          </div>
+          <div class="grid-2" style="gap:8px;">
+            <div class="stat-tile">
+              <div class="stat-label">Total Prepaid Float</div>
+              <div class="stat-val" style="color:var(--ti-sage);" id="stat-total-wallet">₹0</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">Total Khata Due</div>
+              <div class="stat-val" style="color:var(--ti-champagne);" id="stat-total-khata">₹0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrapper" tabindex="0" role="region" aria-label="Gamer Wallets Table">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Gamer</th>
+              <th>Mobile</th>
+              <th>Wallet</th>
+              <th>Khata Due / Limit</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="wallets-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 4: SHIFT CLOSEOUT & F&B STOCK RECONCILIATION -->
+    <section class="view-panel" id="view-shift" hidden aria-label="Shift Closeout and Stock Reconciliation">
+      <div class="section-head">
+        <div class="section-head-text">
+          <h1 class="section-title">Shift Closeout &amp; F&amp;B Stock</h1>
+          <p class="section-sub">Reconcile drawer cash, UPI totals, and physical fridge stock counts before handing over the counter.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Cash &amp; UPI Shift Closeout</h2>
+            <button type="button" class="btn-icon" data-help="shift" aria-label="Help: Shift Closeout">?</button>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:12px;">
+            <div class="stat-tile">
+              <div class="stat-label">Recorded Cash Sales</div>
+              <div class="stat-val" id="shift-exp-cash">₹0</div>
+            </div>
+            <div class="stat-tile">
+              <div class="stat-label">Recorded UPI Sales</div>
+              <div class="stat-val" id="shift-exp-upi">₹0</div>
+            </div>
+          </div>
+
+          <form id="shift-closeout-form" class="form-grid">
+            <div class="form-row-2">
+              <div class="field">
+                <label for="shift-actual-cash">Physical Cash in Drawer (₹)</label>
+                <input id="shift-actual-cash" type="number" min="0" step="1" required placeholder="0">
+              </div>
+              <div class="field">
+                <label for="shift-actual-upi">Verified UPI Total (₹)</label>
+                <input id="shift-actual-upi" type="number" min="0" step="1" required placeholder="0">
+              </div>
+            </div>
+            <div class="field">
+              <label for="shift-note">Handover Note (Required if variance &gt; ₹50)</label>
+              <input id="shift-note" type="text" placeholder="e.g. Paid ₹60 for water can">
+            </div>
+            <div id="shift-variance-preview" class="notice-box">Enter drawer cash and UPI totals to calculate shift variance.</div>
+            <div>
+              <button type="submit" class="btn-accent">Submit Shift Closeout</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel" id="fnb-pos-container"></div>
+      </div>
+
+      <div class="panel" style="margin-top:14px;" id="stock-audit-container"></div>
+    </section>
+
+    <!-- VIEW 5: ANTI-THEFT AUDIT LOGS (Pro Only) -->
+    <section class="view-panel" id="view-audit" hidden aria-label="Anti-Theft Audit Logs">
+      <div class="section-head">
+        <div class="section-head-text">
+          <h1 class="section-title">Anti-Theft Event Ledger</h1>
+          <p class="section-sub">Immutable record of overrides, voids, discounts over 10%, shift shortages, and stock variances. No edit or delete actions exist.</p>
+        </div>
+        <div class="section-actions">
+          <select id="audit-filter" class="ti-select" aria-label="Filter audit events">
+            <option value="ALL">All Events</option>
+            <option value="VOID_BILL">Void Bill</option>
+            <option value="DISCOUNT_GT_10">Discount &gt;10%</option>
+            <option value="WAIVE_OVERTIME">Waive Overtime</option>
+            <option value="SHIFT_SHORTAGE">Shift Shortage</option>
+            <option value="STOCK_VARIANCE">Stock Variance</option>
+          </select>
+        </div>
+      </div>
+      <div id="audit-view-body"></div>
+    </section>
+
+    <!-- VIEW 6: GST INVOICING, THERMAL RECEIPTS & REPORTS (Pro Only) -->
+    <section class="view-panel" id="view-reports" hidden aria-label="GST Invoicing and Reports">
+      <div class="section-head">
+        <div class="section-head-text">
+          <h1 class="section-title">Financial Instrument Panel &amp; GST</h1>
+          <p class="section-sub">Configure CGST/SGST billing, print 58mm/80mm thermal receipts, and export CSV summaries.</p>
+        </div>
+      </div>
+      <div id="reports-view-body"></div>
+    </section>
+
+  </main>
+
+  <!-- NATIVE MODAL DIALOGS -->
+
+  <dialog id="pin-dialog" aria-labelledby="pin-dialog-title">
+    <div class="dialog-box">
+      <div class="dialog-head">
+        <h1 class="dialog-title" id="pin-dialog-title">Owner PIN Authorization</h1>
+        <button type="button" class="btn-icon" data-help="overtime" aria-label="Help: Overtime and PIN Override">?</button>
+      </div>
+      <p id="pin-dialog-desc" class="section-sub" style="margin:0;"></p>
+      <form id="pin-form" class="form-grid">
+        <div class="field">
+          <label for="pin-input">Owner 4-Digit PIN (Sandbox Demo PIN: <span class="mono">1234</span>)</label>
+          <input id="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required placeholder="••••" autofocus>
+        </div>
+        <div class="field">
+          <label for="pin-reason">Mandatory Audit Reason</label>
+          <input id="pin-reason" type="text" required placeholder="e.g. Controller disconnected for 6 mins">
+        </div>
+        <div id="pin-error" class="notice-box notice-danger" hidden></div>
+        <div class="dialog-actions">
+          <button type="button" id="pin-cancel-btn">Cancel</button>
+          <button type="submit" class="btn-accent">Verify &amp; Log</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="conflict-dialog" aria-labelledby="conflict-dialog-title">
+    <div class="dialog-box">
+      <div class="dialog-head">
+        <h1 class="dialog-title" id="conflict-dialog-title">Upcoming Reservation Conflict</h1>
+      </div>
+      <div id="conflict-dialog-body" class="notice-box notice-warn"></div>
+      <div class="dialog-actions">
+        <button type="button" id="conflict-cancel-btn" autofocus>Cancel Walk-In</button>
+        <button type="button" class="btn-danger" id="conflict-proceed-btn">Start Anyway</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="receipt-dialog" closedby="any" aria-labelledby="receipt-dialog-title">
+    <div class="dialog-box">
+      <div class="dialog-head no-print">
+        <h1 class="dialog-title" id="receipt-dialog-title">Thermal Receipt Preview</h1>
+        <div class="seg-control" role="group" aria-label="Paper width">
+          <button type="button" class="seg-btn" id="btn-w58" aria-pressed="true">58mm</button>
+          <button type="button" class="seg-btn" id="btn-w80" aria-pressed="false">80mm</button>
+        </div>
+      </div>
+      <div class="receipt-paper" id="receipt-paper"></div>
+      <div class="dialog-actions no-print">
+        <button type="button" id="receipt-close-btn">Close</button>
+        <button type="button" class="btn-accent" id="receipt-print-btn">Print Receipt</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="alerts-dialog" closedby="any" aria-labelledby="alerts-dialog-title">
+    <div class="dialog-box">
+      <div class="dialog-head">
+        <h1 class="dialog-title" id="alerts-dialog-title">Owner Push Alert Feed</h1>
+        <button type="button" class="btn-sm" id="alerts-close-btn">Close</button>
+      </div>
+      <p class="section-sub" style="margin:0;">Simulated real-time FCM push notifications triggered by voids, overtime waivers, high discounts, shift shortages, and stock variances.</p>
+      <div id="alerts-feed-list" class="form-grid" style="max-height:55dvh; overflow-y:auto;"></div>
+    </div>
+  </dialog>
+
+  <dialog id="wizard-dialog" aria-labelledby="wizard-dialog-title">
+    <div class="dialog-box">
+      <div class="dialog-head">
+        <h1 class="dialog-title" id="wizard-dialog-title">3-Minute Lounge Setup Wizard</h1>
+        <button type="button" class="btn-sm" id="wizard-close-btn">Close</button>
+      </div>
+      <div class="wizard-steps" id="wizard-steps-bar">
+        <span class="wiz-step active" data-step="1">1. Stations</span>
+        <span class="wiz-step" data-step="2">2. Rates</span>
+        <span class="wiz-step" data-step="3">3. Top 5 F&amp;B</span>
+      </div>
+      <div id="wizard-body"></div>
+      <div class="dialog-actions">
+        <button type="button" id="wizard-back-btn">Back</button>
+        <button type="button" class="btn-accent" id="wizard-next-btn">Next</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="help-dialog" closedby="any" aria-labelledby="help-dialog-title">
+    <div class="dialog-box">
+      <div class="dialog-head">
+        <h1 class="dialog-title" id="help-dialog-title">Quick Counter Guide</h1>
+        <div class="seg-control" role="group" aria-label="Help language">
+          <button type="button" class="seg-btn" id="help-lang-en" aria-pressed="true">English</button>
+          <button type="button" class="seg-btn" id="help-lang-hi" aria-pressed="false">Hinglish</button>
+        </div>
+      </div>
+      <div id="help-dialog-body" class="form-grid"></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn-accent" id="help-close-btn" autofocus>Got It</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="gamer-modal" aria-labelledby="gamer-modal-title">
+    <div class="dialog-box">
+      <div class="dialog-head">
+        <h1 class="dialog-title" id="gamer-modal-title">Gamer Account</h1>
+      </div>
+      <div id="gamer-modal-body"></div>
+    </div>
+  </dialog>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'lobbyos_sandbox_v1';
+
+  function hashPin(pin) {
+    let h = 2166136261;
+    const s = 'lobbyos:' + String(pin);
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+
+  function uid(prefix) {
+    return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  }
+
+  function formatINR(n) {
+    const val = Math.round(Number(n) || 0);
+    return '₹' + val.toLocaleString('en-IN');
+  }
+
+  function formatDuration(sec) {
+    const abs = Math.max(0, Math.floor(Math.abs(sec)));
+    const h = Math.floor(abs / 3600);
+    const m = Math.floor((abs % 3600) / 60);
+    const s = abs % 60;
+    const pad = (v) => String(v).padStart(2, '0');
+    return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+  }
+
+  function formatTime(ts) {
+    return new Date(ts).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function playEndingChime() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      [587.33, 880].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.16);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.16);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.16 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.16 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.16);
+        osc.stop(now + idx * 0.16 + 0.3);
+      });
+    } catch (_) {}
+  }
+
+  // Reusable Accessible Rotary Knob Controller (Pointer Drag, Wheel, Keyboard Arrows)
+  function attachRotaryKnob(knobEl, { min, max, step, value, onChange }) {
+    let current = value;
+    const cap = knobEl.querySelector('.ti-knob-cap');
+
+    const syncVisual = (v) => {
+      const pct = max === min ? 0 : (v - min) / (max - min);
+      const deg = -135 + pct * 270;
+      cap.style.setProperty('--knob-angle', `${deg}deg`);
+      knobEl.setAttribute('aria-valuenow', String(v));
+    };
+
+    const setVal = (next) => {
+      const snapped = Math.round(next / step) * step;
+      const clamped = Math.max(min, Math.min(max, snapped));
+      if (clamped !== current) {
+        current = clamped;
+        syncVisual(current);
+        onChange(current);
+      }
+    };
+
+    syncVisual(current);
+
+    let dragging = false;
+    let startY = 0;
+    let startVal = current;
+
+    knobEl.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      startY = e.clientY;
+      startVal = current;
+      knobEl.setPointerCapture(e.pointerId);
+    });
+
+    knobEl.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dy = startY - e.clientY;
+      const stepsDelta = Math.round(dy / 14);
+      setVal(startVal + stepsDelta * step);
+    });
+
+    const endDrag = () => { dragging = false; };
+    knobEl.addEventListener('pointerup', endDrag);
+    knobEl.addEventListener('pointercancel', endDrag);
+
+    knobEl.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      setVal(current + (e.deltaY < 0 ? step : -step));
+    }, { passive: false });
+
+    knobEl.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { e.preventDefault(); setVal(current + step); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { e.preventDefault(); setVal(current - step); }
+      else if (e.key === 'Home') { e.preventDefault(); setVal(min); }
+      else if (e.key === 'End') { e.preventDefault(); setVal(max); }
+    });
+
+    return { setVal: (v) => { current = v; syncVisual(v); } };
+  }
+
+  function buildStationsFromCounts(counts, rates) {
+    const list = [];
+    const specs = [
+      { type: 'PC', prefix: 'PC', count: counts.PC, rate: rates.PC },
+      { type: 'PS5', prefix: 'PS5', count: counts.PS5, rate: rates.PS5 },
+      { type: 'VR', prefix: 'VR', count: counts.VR, rate: rates.VR },
+      { type: 'SNK', prefix: 'SNK', count: counts.SNK, rate: rates.SNK }
+    ];
+    for (const sp of specs) {
+      for (let i = 1; i <= sp.count; i++) {
+        const id = `${sp.prefix}-${String(i).padStart(2, '0')}`;
+        list.push({ id, type: sp.type, hourlyRate: sp.rate, session: null });
+      }
+    }
+    return list;
+  }
+
+  function createInitialState() {
+    const now = Date.now();
+    const counts = { PC: 6, PS5: 4, VR: 1, SNK: 2 };
+    const rates = { PC: 80, PS5: 150, VR: 250, SNK: 180 };
+    const stations = buildStationsFromCounts(counts, rates);
+
+    stations[0].session = {
+      id: uid('ses'),
+      gamerId: 'g_aarav',
+      gamerName: 'Aarav Sharma',
+      gamerMobile: '9845011223',
+      rateType: 'hourly',
+      hourlyRate: 80,
+      plannedMins: 60,
+      startedAt: now - 34 * 60 * 1000,
+      fnbItems: [{ itemId: 'fnb_coke', name: 'Coke 300ml', price: 40, qty: 1 }],
+      discountPct: 0,
+      overtimeWaived: false,
+      chimePlayed: false
+    };
+
+    stations[6].session = {
+      id: uid('ses'),
+      gamerId: 'g_rohan',
+      gamerName: 'Rohan Verma',
+      gamerMobile: '9880144556',
+      rateType: 'package',
+      hourlyRate: 128,
+      plannedMins: 120,
+      startedAt: now - 112 * 60 * 1000,
+      fnbItems: [{ itemId: 'fnb_redbull', name: 'Red Bull', price: 125, qty: 1 }],
+      discountPct: 0,
+      overtimeWaived: false,
+      chimePlayed: true
+    };
+
+    stations[11].session = {
+      id: uid('ses'),
+      gamerId: 'g_kabir',
+      gamerName: 'Kabir Nair',
+      gamerMobile: '9900277889',
+      rateType: 'hourly',
+      hourlyRate: 180,
+      plannedMins: 60,
+      startedAt: now - 22 * 60 * 1000,
+      fnbItems: [],
+      discountPct: 0,
+      overtimeWaived: false,
+      chimePlayed: false
+    };
+
+    return {
+      role: 'owner',
+      plan: 'pro',
+      online: true,
+      offlineQueue: [],
+      ownerPinHash: hashPin('1234'),
+      lounge: {
+        name: 'Sandbox Lounge — Koramangala',
+        gstEnabled: true,
+        gstin: '29AABCL1234F1Z5',
+        address: '80 Feet Road, Koramangala, Bengaluru'
+      },
+      stationCounts: counts,
+      rates,
+      stations,
+      gamers: [
+        { id: 'g_aarav', name: 'Aarav Sharma', mobile: '9845011223', wallet: 450, khata: 0, khataLimit: 500, visits: 14 },
+        { id: 'g_rohan', name: 'Rohan Verma', mobile: '9880144556', wallet: 120, khata: 180, khataLimit: 500, visits: 9 },
+        { id: 'g_kabir', name: 'Kabir Nair', mobile: '9900277889', wallet: 800, khata: 0, khataLimit: 1000, visits: 21 },
+        { id: 'g_vikram', name: 'Vikram Joshi', mobile: '9741033445', wallet: 0, khata: 250, khataLimit: 300, visits: 6 },
+        { id: 'g_diya', name: 'Diya Menon', mobile: '9611288990', wallet: 300, khata: 0, khataLimit: 500, visits: 5 }
+      ],
+      fnbInventory: [
+        { id: 'fnb_redbull', name: 'Red Bull', price: 125, opening: 18, sold: 2 },
+        { id: 'fnb_coke', name: 'Coke 300ml', price: 40, opening: 24, sold: 3 },
+        { id: 'fnb_maggi', name: 'Masala Maggi', price: 60, opening: 15, sold: 1 },
+        { id: 'fnb_coffee', name: 'Cold Coffee', price: 90, opening: 12, sold: 1 },
+        { id: 'fnb_lays', name: 'Lays Classic', price: 30, opening: 20, sold: 2 }
+      ],
+      bookings: [
+        {
+          id: uid('bk'),
+          stationId: 'PS5-02',
+          gamerName: 'Diya Menon',
+          gamerMobile: '9611288990',
+          startTime: now + 9 * 60 * 1000,
+          durationMins: 60
+        },
+        {
+          id: uid('bk'),
+          stationId: 'PC-03',
+          gamerName: 'Vikram Joshi',
+          gamerMobile: '9741033445',
+          startTime: now + 40 * 60 * 1000,
+          durationMins: 120
+        }
+      ],
+      bills: [
+        {
+          id: 'INV-1001',
+          timestamp: now - 95 * 60 * 1000,
+          stationId: 'PC-02',
+          gamerName: 'Vikram Joshi',
+          gamerMobile: '9741033445',
+          baseAmount: 160,
+          overtimeAmount: 0,
+          fnbAmount: 60,
+          discountAmount: 0,
+          gstAmount: 40,
+          total: 260,
+          paymentMode: 'UPI',
+          paymentBreakdown: { cash: 0, upi: 260, wallet: 0, khata: 0 },
+          items: [{ name: 'PC-02 (120m)', amount: 160 }, { name: 'Masala Maggi x1', amount: 60 }],
+          voided: false
+        },
+        {
+          id: 'INV-1002',
+          timestamp: now - 50 * 60 * 1000,
+          stationId: 'PS5-03',
+          gamerName: 'Diya Menon',
+          gamerMobile: '9611288990',
+          baseAmount: 150,
+          overtimeAmount: 0,
+          fnbAmount: 125,
+          discountAmount: 0,
+          gstAmount: 50,
+          total: 325,
+          paymentMode: 'Cash',
+          paymentBreakdown: { cash: 325, upi: 0, wallet: 0, khata: 0 },
+          items: [{ name: 'PS5-03 (60m)', amount: 150 }, { name: 'Red Bull x1', amount: 125 }],
+          voided: false
+        }
+      ],
+      auditLogs: [
+        {
+          id: uid('aud'),
+          timestamp: now - 72 * 60 * 1000,
+          staff: 'Counter Staff',
+          action: 'DISCOUNT_GT_10',
+          amount: 45,
+          reason: 'Loyalty discount approved by Owner PIN on PS5-04'
+        }
+      ],
+      ownerAlerts: [
+        {
+          id: uid('alrt'),
+          timestamp: now - 72 * 60 * 1000,
+          action: 'DISCOUNT_GT_10',
+          message: '₹45 discount (>10%) approved on PS5-04 by Counter Staff.',
+          unread: true
+        }
+      ],
+      shiftCloseouts: [],
+      stockVariances: []
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createInitialState();
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.stations)) return createInitialState();
+      return parsed;
+    } catch (_) {
+      return createInitialState();
+    }
+  }
+
+  let state = loadState();
+  let activeView = 'floor';
+  let floorFilter = 'ALL';
+  let selectedStationId = null;
+  let fnbWalkinCart = {};
+  let pendingPinCallback = null;
+  let pendingConflictCallback = null;
+  let wizardStep = 1;
+  let helpTopic = 'shift';
+  let helpLang = 'en';
+
+  function saveState(mutationDesc) {
+    if (!state.online && mutationDesc) {
+      state.offlineQueue.push({ id: uid('q'), ts: Date.now(), desc: mutationDesc });
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {}
+    updateQueueBadge();
+  }
+
+  function showToast(title, body, kind = 'default') {
+    const stack = document.getElementById('toast-stack');
+    const el = document.createElement('div');
+    el.className = 'toast' + (kind === 'alert' ? ' toast-alert' : kind === 'ok' ? ' toast-ok' : '');
+    el.innerHTML = `<div class="toast-title">${escapeHtml(title)}</div><div class="toast-body">${escapeHtml(body)}</div>`;
+    stack.appendChild(el);
+    setTimeout(() => el.remove(), 4200);
+  }
+
+  function logAuditAndAlert(action, amount, reason) {
+    const staffLabel = state.role === 'owner' ? 'Owner' : 'Counter Staff';
+    const entry = {
+      id: uid('aud'),
+      timestamp: Date.now(),
+      staff: staffLabel,
+      action,
+      amount: Math.round(amount || 0),
+      reason: reason || 'No reason provided'
+    };
+    state.auditLogs.unshift(entry);
+    const alertMsg = `${action.replace(/_/g, ' ')}: ${formatINR(entry.amount)} — ${entry.reason} (${staffLabel})`;
+    state.ownerAlerts.unshift({
+      id: uid('alrt'),
+      timestamp: entry.timestamp,
+      action,
+      message: alertMsg,
+      unread: true
+    });
+    saveState(`Audit ${action}`);
+    updateAlertBadge();
+    showToast('Owner Push Alert (FCM)', alertMsg, 'alert');
+  }
+
+  function computeSessionMetrics(station) {
+    const s = station.session;
+    if (!s) return null;
+    const now = Date.now();
+    const elapsedSec = Math.max(0, Math.floor((now - s.startedAt) / 1000));
+    const plannedSec = s.plannedMins * 60;
+    const remainingSec = plannedSec - elapsedSec;
+
+    let visualState = 'active';
+    let overtimeSec = 0;
+    let graceRemainingSec = 0;
+    let overtimeBlocks = 0;
+
+    if (remainingSec <= 0) {
+      visualState = 'overtime';
+      overtimeSec = Math.abs(remainingSec);
+      const graceSec = 5 * 60;
+      if (overtimeSec <= graceSec) {
+        graceRemainingSec = graceSec - overtimeSec;
+      } else {
+        overtimeBlocks = Math.ceil((overtimeSec - graceSec) / (15 * 60));
+      }
+    } else if (remainingSec <= 10 * 60) {
+      visualState = 'ending';
+    }
+
+    const baseAmount = Math.round((s.plannedMins / 60) * s.hourlyRate);
+    const blockRate = Math.round(s.hourlyRate * 0.25);
+    const rawOvertimeAmount = overtimeBlocks * blockRate;
+    const overtimeAmount = s.overtimeWaived ? 0 : rawOvertimeAmount;
+    const fnbAmount = (s.fnbItems || []).reduce((acc, it) => acc + it.price * it.qty, 0);
+    const subTotal = baseAmount + overtimeAmount + fnbAmount;
+    const discountAmount = Math.round((subTotal * (s.discountPct || 0)) / 100);
+    const taxable = Math.max(0, subTotal - discountAmount);
+    const gstApplied = state.plan === 'pro' && state.lounge.gstEnabled;
+    const gstAmount = gstApplied ? Math.round(taxable * 0.18) : 0;
+    const grandTotal = taxable + gstAmount;
+
+    return {
+      elapsedSec,
+      plannedSec,
+      remainingSec,
+      visualState,
+      overtimeSec,
+      graceRemainingSec,
+      overtimeBlocks,
+      rawOvertimeAmount,
+      overtimeAmount,
+      baseAmount,
+      fnbAmount,
+      subTotal,
+      discountAmount,
+      taxable,
+      gstApplied,
+      gstAmount,
+      grandTotal
+    };
+  }
+
+  function findUpcomingBookingForStation(stationId, withinMins = 15) {
+    const now = Date.now();
+    return state.bookings.find((b) => {
+      if (b.stationId !== stationId) return false;
+      const diffMins = (b.startTime - now) / 60000;
+      return diffMins >= -5 && diffMins <= withinMins;
+    });
+  }
+
+  function updateQueueBadge() {
+    const count = state.offlineQueue.length;
+    const badge = document.getElementById('queue-badge');
+    const bannerCount = document.getElementById('offline-queue-count');
+    bannerCount.textContent = String(count);
+    if (count > 0 || !state.online) {
+      badge.hidden = false;
+      badge.textContent = `${count} queued`;
+    } else {
+      badge.hidden = true;
+    }
+  }
+
+  function updateAlertBadge() {
+    const unread = state.ownerAlerts.filter((a) => a.unread).length;
+    document.getElementById('alert-count-badge').textContent = String(unread);
+  }
+
+  function syncSandboxControls() {
+    const isOwner = state.role === 'owner';
+    const isPro = state.plan === 'pro';
+    const isOnline = state.online;
+
+    document.getElementById('sw-role').setAttribute('aria-checked', String(isOwner));
+    document.getElementById('lbl-role-owner').className = 'ti-toggle-opt' + (isOwner ? ' is-on is-champagne' : '');
+    document.getElementById('lbl-role-staff').className = 'ti-toggle-opt' + (!isOwner ? ' is-on' : '');
+
+    document.getElementById('sw-plan').setAttribute('aria-checked', String(isPro));
+    document.getElementById('lbl-plan-pro').className = 'ti-toggle-opt' + (isPro ? ' is-on is-champagne' : '');
+    document.getElementById('lbl-plan-base').className = 'ti-toggle-opt' + (!isPro ? ' is-on' : '');
+
+    document.getElementById('sw-net').setAttribute('aria-checked', String(isOnline));
+    document.getElementById('lbl-net-on').className = 'ti-toggle-opt' + (isOnline ? ' is-on is-sage' : '');
+    document.getElementById('lbl-net-off').className = 'ti-toggle-opt' + (!isOnline ? ' is-on is-error' : '');
+    document.getElementById('led-network').className = 'ti-led ' + (isOnline ? 'ti-led-online' : 'ti-led-offline');
+
+    document.getElementById('offline-banner').hidden = isOnline;
+    document.getElementById('nav-tag-audit').classList.toggle('locked', !isPro);
+    document.getElementById('nav-tag-reports').classList.toggle('locked', !isPro);
+    document.getElementById('lounge-heading').textContent = state.lounge.name;
+    updateQueueBadge();
+    updateAlertBadge();
+  }
+
+  function switchView(viewName) {
+    activeView = viewName;
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      const isCurrent = btn.dataset.view === viewName;
+      if (isCurrent) {
+        btn.setAttribute('aria-current', 'page');
+        btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      } else {
+        btn.removeAttribute('aria-current');
+      }
+    });
+    document.querySelectorAll('.view-panel').forEach((panel) => {
+      panel.hidden = panel.id !== `view-${viewName}`;
+    });
+    renderActiveView();
+  }
+
+  function renderActiveView() {
+    if (activeView === 'floor') {
+      renderFloorGrid();
+      if (selectedStationId) renderInspector();
+    } else if (activeView === 'bookings') {
+      renderBookingsView();
+    } else if (activeView === 'wallets') {
+      renderWalletsView();
+    } else if (activeView === 'shift') {
+      renderShiftView();
+    } else if (activeView === 'audit') {
+      renderAuditView();
+    } else if (activeView === 'reports') {
+      renderReportsView();
+    }
+  }
+
+  // ==================== VIEW 1: LIVE FLOOR CONSOLE ====================
+  function renderFloorGrid() {
+    const grid = document.getElementById('station-grid');
+    const summaryEl = document.getElementById('floor-status-summary');
+    const counts = { available: 0, active: 0, ending: 0, overtime: 0 };
+
+    const filtered = state.stations.filter((st) => floorFilter === 'ALL' || st.type === floorFilter);
+
+    for (const st of state.stations) {
+      if (!st.session) counts.available++;
+      else counts[computeSessionMetrics(st).visualState]++;
+    }
+
+    summaryEl.innerHTML = `
+      <span class="status-dot-label"><span class="ti-led ti-led-available"></span>${counts.available} FREE</span>
+      <span class="status-dot-label"><span class="ti-led ti-led-active"></span>${counts.active} ACTIVE</span>
+      <span class="status-dot-label"><span class="ti-led ti-led-ending"></span>${counts.ending} ENDING</span>
+      <span class="status-dot-label"><span class="ti-led ti-led-overtime"></span>${counts.overtime} OT</span>
+    `;
+
+    grid.innerHTML = filtered.map((st) => {
+      const m = computeSessionMetrics(st);
+      const vState = m ? m.visualState : 'available';
+      const upcoming = findUpcomingBookingForStation(st.id, 15);
+      const selectedCls = st.id === selectedStationId ? ' is-selected' : '';
+
+      let chipText = 'Available';
+      let timerText = formatINR(st.hourlyRate) + '/hr';
+      let gamerText = 'Standby Module';
+      let bottomRight = upcoming
+        ? `<span class="card-booking-flag">RES ${formatTime(upcoming.startTime)}</span>`
+        : `<span class="mono">READY</span>`;
+
+      if (m) {
+        gamerText = st.session.gamerName;
+        if (vState === 'active') {
+          chipText = 'Active';
+          timerText = formatDuration(m.remainingSec);
+        } else if (vState === 'ending') {
+          chipText = 'Ending';
+          timerText = formatDuration(m.remainingSec);
+        } else {
+          chipText = m.graceRemainingSec > 0 ? 'Grace' : 'Overtime';
+          timerText = '+' + formatDuration(m.overtimeSec);
+        }
+        bottomRight = `<span class="card-bill">${formatINR(m.grandTotal)}</span>`;
+      }
+
+      return `
+        <button type="button" class="station-card state-${vState}${selectedCls}" data-station-id="${escapeHtml(st.id)}">
+          <div class="card-top">
+            <span class="station-id-wrap">
+              <span class="station-id">${escapeHtml(st.id)}</span>
+              <span class="station-type-tag">${escapeHtml(st.type)}</span>
+            </span>
+            <span class="status-chip chip-${vState}">
+              <span class="ti-led ti-led-${vState}" aria-hidden="true"></span>
+              ${chipText}
+            </span>
+          </div>
+          <div class="card-readout">
+            <div class="card-timer">${timerText}</div>
+            <div class="card-gamer">${escapeHtml(gamerText)}</div>
+          </div>
+          <div class="card-bottom">
+            <span class="mono">${m ? 'ELAPSED ' + formatDuration(m.elapsedSec) : formatINR(st.hourlyRate) + '/HR'}</span>
+            <span>${bottomRight}</span>
+          </div>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function openStationInspector(stationId) {
+    selectedStationId = stationId;
+    document.getElementById('floor-layout').classList.add('has-inspector');
+    document.getElementById('station-inspector').hidden = false;
+    renderFloorGrid();
+    renderInspector();
+  }
+
+  function closeStationInspector() {
+    selectedStationId = null;
+    document.getElementById('floor-layout').classList.remove('has-inspector');
+    document.getElementById('station-inspector').hidden = true;
+    renderFloorGrid();
+  }
+
+  function renderInspector() {
+    const pane = document.getElementById('station-inspector');
+    const st = state.stations.find((x) => x.id === selectedStationId);
+    if (!st) {
+      closeStationInspector();
+      return;
+    }
+
+    if (!st.session) {
+      const upcoming = findUpcomingBookingForStation(st.id, 15);
+      const gamerOptions = state.gamers.map((g) => `<option value="${g.mobile}">${escapeHtml(g.name)} (${g.mobile})</option>`).join('');
+      let selectedMins = 60;
+
+      pane.innerHTML = `
+        <div class="inspector-head">
+          <div>
+            <h2 class="inspector-title">${escapeHtml(st.id)} · Initialize Session</h2>
+            <div class="mono" style="font-size:11px; color:var(--ti-ink-muted);">${escapeHtml(st.type)} MODULE · ${formatINR(st.hourlyRate)}/HR BASE</div>
+          </div>
+          <button type="button" class="btn-sm" id="ins-close">Close</button>
+        </div>
+        ${upcoming ? `<div class="notice-box notice-warn" style="margin-bottom:12px;">Reserved for <strong>${escapeHtml(upcoming.gamerName)}</strong> at ${formatTime(upcoming.startTime)} (within 15m).</div>` : ''}
+        <form id="start-session-form" class="form-grid">
+          <div class="field">
+            <label for="ses-mobile">Gamer 10-Digit Mobile</label>
+            <input id="ses-mobile" list="gamer-datalist" type="tel" inputmode="numeric" maxlength="10" required placeholder="9845011223">
+            <datalist id="gamer-datalist">${gamerOptions}</datalist>
+          </div>
+          <div class="field">
+            <label for="ses-name">Gamer Name</label>
+            <input id="ses-name" type="text" required placeholder="Auto-filled if registered">
+          </div>
+          <div class="field">
+            <label for="ses-rate-type">Rate Profile</label>
+            <select id="ses-rate-type">
+              <option value="hourly">Standard Hourly (${formatINR(st.hourlyRate)}/hr)</option>
+              <option value="package">3-Hr Pack (-15%)</option>
+              <option value="happy">Happy Hour (-25%)</option>
+            </select>
+          </div>
+
+          <!-- DJ Channel Fader + Direct Typing Input for Session Duration -->
+          <div class="ti-dj-fader-block">
+            <div class="ti-dj-head">
+              <label for="dur-mins-input" class="ti-slider-label">Duration Fader</label>
+              <div class="ti-dj-input-wrap">
+                <input id="dur-mins-input" class="ti-dj-num" type="number" min="15" max="600" step="5" value="60" aria-label="Session duration in minutes">
+                <span class="ti-dj-unit">min</span>
+                <span class="ti-dj-hrs" id="knob-duration-val">(1.0h)</span>
+              </div>
+            </div>
+            <div class="ti-dj-deck">
+              <div class="ti-dj-ticks-top" aria-hidden="true"></div>
+              <input type="range" class="ti-dj-fader" id="fader-duration" min="30" max="240" step="15" value="60" aria-label="Session duration DJ fader">
+              <div class="ti-dj-ticks-bot" aria-hidden="true"></div>
+            </div>
+            <div class="ti-dj-scale-labels" aria-hidden="true">
+              <span>30m</span>
+              <span>1h</span>
+              <span>2h</span>
+              <span>3h</span>
+              <span>4h</span>
+            </div>
+          </div>
+
+          <div class="notice-box" id="ses-estimate">Rate: <span class="mono">${formatINR(st.hourlyRate)}/hr</span> · Base charge: <strong class="mono">${formatINR(st.hourlyRate)}</strong></div>
+          <button type="submit" class="btn-accent">Start Session</button>
+        </form>
+      `;
+
+      const mobileEl = document.getElementById('ses-mobile');
+      const nameEl = document.getElementById('ses-name');
+      const rateEl = document.getElementById('ses-rate-type');
+      const estEl = document.getElementById('ses-estimate');
+      const durValEl = document.getElementById('knob-duration-val');
+      const durInputEl = document.getElementById('dur-mins-input');
+      const durFaderEl = document.getElementById('fader-duration');
+
+      const updateEst = (syncInput = true, syncFader = true) => {
+        let rate = st.hourlyRate;
+        if (rateEl.value === 'package') rate = Math.round(st.hourlyRate * 0.85);
+        else if (rateEl.value === 'happy') rate = Math.round(st.hourlyRate * 0.75);
+        const total = Math.round((selectedMins / 60) * rate);
+        durValEl.textContent = `(${(selectedMins / 60).toFixed(1)}h)`;
+        if (syncInput) durInputEl.value = String(selectedMins);
+        if (syncFader) durFaderEl.value = String(Math.max(30, Math.min(240, selectedMins)));
+        estEl.innerHTML = `Rate: <span class="mono">${formatINR(rate)}/hr</span> · Base charge: <strong class="mono">${formatINR(total)}</strong>`;
+      };
+
+      durFaderEl.addEventListener('input', () => {
+        selectedMins = Number(durFaderEl.value) || 60;
+        updateEst(true, false);
+      });
+
+      durInputEl.addEventListener('input', () => {
+        const parsed = parseInt(durInputEl.value, 10);
+        if (!Number.isNaN(parsed) && parsed > 0) {
+          selectedMins = Math.min(600, parsed);
+          updateEst(false, true);
+        }
+      });
+
+      durInputEl.addEventListener('blur', () => {
+        selectedMins = Math.max(15, Math.min(600, parseInt(durInputEl.value, 10) || 60));
+        updateEst(true, true);
+      });
+
+      mobileEl.addEventListener('input', () => {
+        const g = state.gamers.find((x) => x.mobile === mobileEl.value.trim());
+        if (g) nameEl.value = g.name;
+      });
+      rateEl.addEventListener('change', () => {
+        if (rateEl.value === 'package' && selectedMins < 180) {
+          selectedMins = 180;
+        }
+        updateEst(true, true);
+      });
+
+      document.getElementById('ins-close').addEventListener('click', closeStationInspector);
+      document.getElementById('start-session-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const mobile = mobileEl.value.trim();
+        const name = nameEl.value.trim();
+        if (!/^\d{10}$/.test(mobile)) {
+          showToast('Invalid Mobile', 'Enter a valid 10-digit Indian mobile number.', 'alert');
+          return;
+        }
+        let rate = st.hourlyRate;
+        if (rateEl.value === 'package') rate = Math.round(st.hourlyRate * 0.85);
+        if (rateEl.value === 'happy') rate = Math.round(st.hourlyRate * 0.75);
+
+        const doStart = () => {
+          let gamer = state.gamers.find((g) => g.mobile === mobile);
+          if (!gamer) {
+            gamer = { id: uid('g'), name, mobile, wallet: 0, khata: 0, khataLimit: 500, visits: 1 };
+            state.gamers.push(gamer);
+          } else {
+            gamer.visits++;
+          }
+          st.session = {
+            id: uid('ses'),
+            gamerId: gamer.id,
+            gamerName: gamer.name,
+            gamerMobile: gamer.mobile,
+            rateType: rateEl.value,
+            hourlyRate: rate,
+            plannedMins: selectedMins,
+            startedAt: Date.now(),
+            fnbItems: [],
+            discountPct: 0,
+            overtimeWaived: false,
+            chimePlayed: false
+          };
+          saveState(`Start session ${st.id}`);
+          showToast('Session Started', `${st.id} assigned to ${gamer.name}.`, 'ok');
+          renderFloorGrid();
+          renderInspector();
+        };
+
+        const conflict = findUpcomingBookingForStation(st.id, 15);
+        if (conflict) openConflictModal(conflict, doStart);
+        else doStart();
+      });
+      return;
+    }
+
+    // Active / Ending / Overtime Session Inspector
+    const s = st.session;
+    const m = computeSessionMetrics(st);
+    const gamer = state.gamers.find((g) => g.id === s.gamerId) || { wallet: 0, khata: 0, khataLimit: 500 };
+
+    const fnbSection = state.plan === 'pro'
+      ? `
+        <div class="field">
+          <label>F&amp;B Counter Keys (Deducts Fridge Stock)</label>
+          <div class="fnb-mini-grid">
+            ${state.fnbInventory.map((item) => {
+              const left = Math.max(0, item.opening - item.sold);
+              return `<button type="button" class="fnb-chip" data-add-fnb="${item.id}" ${left <= 0 ? 'disabled' : ''}>
+                <span>${escapeHtml(item.name)}</span>
+                <span class="mono">${formatINR(item.price)} (${left})</span>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+      `
+      : `<div class="notice-box">F&amp;B POS add-ons are part of <strong>Pro (₹799/mo)</strong>. Toggle Tier to Pro in the console strip to attach snacks.</div>`;
+
+    const overtimeNotice = m.visualState === 'overtime'
+      ? `<div class="notice-box notice-danger">
+          ${m.graceRemainingSec > 0
+            ? `<strong>5-Min Grace Active:</strong> <span class="mono" id="ins-grace">${formatDuration(m.graceRemainingSec)}</span> left before 15-min overtime blocks auto-append.`
+            : `<strong>Overtime Billing Active:</strong> ${m.overtimeBlocks} × 15m block(s) (${s.overtimeWaived ? 'Waived' : formatINR(m.overtimeAmount)}).`}
+        </div>`
+      : '';
+
+    let stagedDiscount = s.discountPct || 0;
+
+    pane.innerHTML = `
+      <div class="inspector-head">
+        <div>
+          <h2 class="inspector-title">${escapeHtml(st.id)} · ${escapeHtml(s.gamerName)}</h2>
+          <div class="mono" style="font-size:11px; color:var(--ti-ink-muted);">${escapeHtml(s.gamerMobile)} · WALLET ${formatINR(gamer.wallet)} · KHATA ${formatINR(gamer.khata)}/${formatINR(gamer.khataLimit)}</div>
+        </div>
+        <button type="button" class="btn-sm" id="ins-close">Close</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:10px; gap:8px;">
+        <div class="stat-tile">
+          <div class="stat-label">${m.visualState === 'overtime' ? 'Overtime' : 'Remaining'}</div>
+          <div class="stat-val" id="ins-live-timer">${m.visualState === 'overtime' ? '+' + formatDuration(m.overtimeSec) : formatDuration(m.remainingSec)}</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-label">Running Total</div>
+          <div class="stat-val" style="color:var(--ti-champagne);" id="ins-live-total">${formatINR(m.grandTotal)}</div>
+        </div>
+      </div>
+
+      ${overtimeNotice}
+
+      <div class="sim-bar" style="margin:10px 0;">
+        <span class="mono" style="font-size:10.5px; color:var(--ti-ink-muted);">TRIGGERS</span>
+        <button type="button" class="btn-sm" id="btn-sim-9m">Sim 9m Left</button>
+        <button type="button" class="btn-sm btn-danger" id="btn-sim-ot">Sim Overtime</button>
+        <button type="button" class="btn-sm" id="btn-extend-30">+30m</button>
+      </div>
+
+      ${fnbSection}
+
+      <hr class="divider">
+
+      <!-- Rotary Discount Dial (0-50%, >10% requires Owner PIN for Staff) -->
+      <div class="ti-knob-module" style="margin-bottom:12px;">
+        <div class="ti-knob-stage">
+          <div class="ti-knob-scale" aria-hidden="true"></div>
+          <div class="ti-knob" id="knob-discount" role="slider" tabindex="0" aria-label="Discount percentage" aria-valuemin="0" aria-valuemax="50" aria-valuenow="${stagedDiscount}">
+            <div class="ti-knob-cap"><div class="ti-knob-indicator"></div></div>
+          </div>
+        </div>
+        <div class="ti-knob-meta">
+          <span class="ti-knob-title">Discount Dial (&gt;10% PIN)</span>
+          <span class="ti-knob-readout" id="knob-disc-val">${stagedDiscount}%</span>
+          <div style="display:flex; gap:6px; margin-top:3px;">
+            <button type="button" class="btn-sm" id="btn-apply-disc">Apply ${stagedDiscount}%</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="kv-list">
+        <div class="kv-row"><span>Session (${s.plannedMins}m @ ${formatINR(s.hourlyRate)}/hr)</span><span class="mono">${formatINR(m.baseAmount)}</span></div>
+        ${m.rawOvertimeAmount > 0 ? `<div class="kv-row"><span>Overtime (${m.overtimeBlocks} × 15m)${s.overtimeWaived ? ' [Waived]' : ''}</span><span class="mono">${formatINR(m.overtimeAmount)}</span></div>` : ''}
+        ${(s.fnbItems || []).map((it) => `<div class="kv-row"><span>${escapeHtml(it.name)} ×${it.qty}</span><span class="mono">${formatINR(it.price * it.qty)}</span></div>`).join('')}
+        ${m.discountAmount > 0 ? `<div class="kv-row"><span>Discount (${s.discountPct}%)</span><span class="mono">-${formatINR(m.discountAmount)}</span></div>` : ''}
+        ${m.gstApplied ? `<div class="kv-row"><span>GST (CGST 9% + SGST 9%)</span><span class="mono">${formatINR(m.gstAmount)}</span></div>` : ''}
+        <div class="kv-row total"><span>Grand Total</span><span class="mono" id="ins-grand-total">${formatINR(m.grandTotal)}</span></div>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin:12px 0;">
+        ${m.rawOvertimeAmount > 0 && !s.overtimeWaived ? `<button type="button" class="btn-sm btn-danger" id="btn-waive-ot">Waive Overtime</button>` : ''}
+        <button type="button" class="btn-sm btn-danger" id="btn-void-bill">Void Bill</button>
+      </div>
+
+      <hr class="divider">
+
+      <form id="checkout-form" class="form-grid">
+        <div class="field">
+          <label for="pay-mode">Settle Payment Mode</label>
+          <select id="pay-mode">
+            <option value="UPI">UPI</option>
+            <option value="Cash">Cash</option>
+            <option value="Wallet">Prepaid Wallet (Bal: ${formatINR(gamer.wallet)})</option>
+            <option value="Khata">Khata / Credit (Avail: ${formatINR(Math.max(0, gamer.khataLimit - gamer.khata))})</option>
+            <option value="Split">Split Payment (Cash + UPI)</option>
+          </select>
+        </div>
+
+        <div id="split-fields" hidden class="form-grid">
+          <div class="ti-slider-block">
+            <div class="ti-slider-head">
+              <span class="ti-slider-label">Cash / UPI Split Fader</span>
+              <span class="ti-slider-val" id="split-fader-readout">Cash ₹0 / UPI ${formatINR(m.grandTotal)}</span>
+            </div>
+            <div class="ti-slider-well">
+              <div class="ti-slider-ticks" aria-hidden="true"></div>
+              <input type="range" class="ti-slider" id="split-fader" min="0" max="${m.grandTotal}" step="10" value="0" aria-label="Cash portion of split payment">
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="split-cash">Cash Part (₹)</label>
+              <input id="split-cash" type="number" min="0" value="0">
+            </div>
+            <div class="field">
+              <label for="split-upi">UPI Part (₹)</label>
+              <input id="split-upi" type="number" min="0" value="${m.grandTotal}">
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-accent">Settle &amp; Free Station (${formatINR(m.grandTotal)})</button>
+      </form>
+    `;
+
+    document.getElementById('ins-close').addEventListener('click', closeStationInspector);
+
+    document.getElementById('btn-sim-9m').addEventListener('click', () => {
+      st.session.startedAt = Date.now() - (st.session.plannedMins - 9) * 60 * 1000;
+      st.session.chimePlayed = true;
+      playEndingChime();
+      saveState(`Sim 9m left ${st.id}`);
+      showToast('Ending Soon (≤10m)', `${st.id} triggered champagne warning & chime.`, 'default');
+      renderFloorGrid();
+      renderInspector();
+    });
+
+    document.getElementById('btn-sim-ot').addEventListener('click', () => {
+      st.session.startedAt = Date.now() - (st.session.plannedMins + 7) * 60 * 1000;
+      st.session.overtimeWaived = false;
+      saveState(`Sim overtime ${st.id}`);
+      showToast('Overtime Triggered', `${st.id} exceeded 5m grace; 15-min block added.`, 'alert');
+      renderFloorGrid();
+      renderInspector();
+    });
+
+    document.getElementById('btn-extend-30').addEventListener('click', () => {
+      st.session.plannedMins += 30;
+      saveState(`Extend ${st.id} +30m`);
+      renderFloorGrid();
+      renderInspector();
+    });
+
+    pane.querySelectorAll('[data-add-fnb]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const inv = state.fnbInventory.find((x) => x.id === btn.dataset.addFnb);
+        if (!inv || inv.opening - inv.sold <= 0) return;
+        inv.sold += 1;
+        const existing = st.session.fnbItems.find((i) => i.itemId === inv.id);
+        if (existing) existing.qty += 1;
+        else st.session.fnbItems.push({ itemId: inv.id, name: inv.name, price: inv.price, qty: 1 });
+        saveState(`Add ${inv.name} to ${st.id}`);
+        renderFloorGrid();
+        renderInspector();
+      });
+    });
+
+    // Rotary discount dial wiring
+    const discValEl = document.getElementById('knob-disc-val');
+    const applyDiscBtn = document.getElementById('btn-apply-disc');
+    attachRotaryKnob(document.getElementById('knob-discount'), {
+      min: 0, max: 50, step: 5, value: stagedDiscount,
+      onChange: (v) => {
+        stagedDiscount = v;
+        discValEl.textContent = `${v}%`;
+        applyDiscBtn.textContent = `Apply ${v}%`;
+      }
+    });
+
+    applyDiscBtn.addEventListener('click', () => {
+      const pct = stagedDiscount;
+      if (pct > 10) {
+        const discVal = Math.round((m.subTotal * pct) / 100);
+        requireOwnerApproval(
+          'DISCOUNT_GT_10',
+          `Applying ${pct}% discount (${formatINR(discVal)}) on ${st.id} exceeds the 10% counter staff limit.`,
+          discVal,
+          (reason) => {
+            st.session.discountPct = pct;
+            logAuditAndAlert('DISCOUNT_GT_10', discVal, reason);
+            renderFloorGrid();
+            renderInspector();
+          }
+        );
+      } else {
+        st.session.discountPct = pct;
+        saveState(`Discount ${pct}% on ${st.id}`);
+        showToast('Discount Applied', `${pct}% discount set on ${st.id}.`, 'ok');
+        renderFloorGrid();
+        renderInspector();
+      }
+    });
+
+    const waiveBtn = document.getElementById('btn-waive-ot');
+    if (waiveBtn) {
+      waiveBtn.addEventListener('click', () => {
+        requireOwnerApproval(
+          'WAIVE_OVERTIME',
+          `Waiving ${formatINR(m.rawOvertimeAmount)} overtime charge on ${st.id} requires Owner authorization.`,
+          m.rawOvertimeAmount,
+          (reason) => {
+            st.session.overtimeWaived = true;
+            logAuditAndAlert('WAIVE_OVERTIME', m.rawOvertimeAmount, reason);
+            renderFloorGrid();
+            renderInspector();
+          }
+        );
+      });
+    }
+
+    document.getElementById('btn-void-bill').addEventListener('click', () => {
+      requireOwnerApproval(
+        'VOID_BILL',
+        `Voiding active session on ${st.id} (${formatINR(m.grandTotal)}) will cancel the bill and free the station.`,
+        m.grandTotal,
+        (reason) => {
+          st.session = null;
+          logAuditAndAlert('VOID_BILL', m.grandTotal, reason);
+          renderFloorGrid();
+          closeStationInspector();
+        }
+      );
+    });
+
+    // Split payment fader + numeric inputs bidirectional sync
+    const payModeEl = document.getElementById('pay-mode');
+    const splitBox = document.getElementById('split-fields');
+    const splitFader = document.getElementById('split-fader');
+    const splitReadout = document.getElementById('split-fader-readout');
+    const splitCashEl = document.getElementById('split-cash');
+    const splitUpiEl = document.getElementById('split-upi');
+
+    const syncSplitUI = (cashAmt) => {
+      const c = Math.max(0, Math.min(m.grandTotal, Math.round(cashAmt)));
+      const u = Math.max(0, m.grandTotal - c);
+      splitCashEl.value = String(c);
+      splitUpiEl.value = String(u);
+      splitFader.value = String(c);
+      splitReadout.textContent = `Cash ${formatINR(c)} / UPI ${formatINR(u)}`;
+    };
+
+    payModeEl.addEventListener('change', () => {
+      splitBox.hidden = payModeEl.value !== 'Split';
+    });
+    splitFader.addEventListener('input', () => syncSplitUI(Number(splitFader.value)));
+    splitCashEl.addEventListener('input', () => syncSplitUI(Number(splitCashEl.value) || 0));
+
+    document.getElementById('checkout-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const mode = payModeEl.value;
+      const latest = computeSessionMetrics(st);
+      const breakdown = { cash: 0, upi: 0, wallet: 0, khata: 0 };
+
+      if (mode === 'Cash') breakdown.cash = latest.grandTotal;
+      else if (mode === 'UPI') breakdown.upi = latest.grandTotal;
+      else if (mode === 'Wallet') {
+        if (gamer.wallet < latest.grandTotal) {
+          showToast('Insufficient Wallet Balance', `Wallet has ${formatINR(gamer.wallet)} but bill is ${formatINR(latest.grandTotal)}.`, 'alert');
+          return;
+        }
+        gamer.wallet -= latest.grandTotal;
+        breakdown.wallet = latest.grandTotal;
+      } else if (mode === 'Khata') {
+        if (gamer.khata + latest.grandTotal > gamer.khataLimit) {
+          showToast('Khata Limit Exceeded', `Max limit is ${formatINR(gamer.khataLimit)}. Current due: ${formatINR(gamer.khata)}.`, 'alert');
+          return;
+        }
+        gamer.khata += latest.grandTotal;
+        breakdown.khata = latest.grandTotal;
+      } else if (mode === 'Split') {
+        const c = Math.max(0, Number(splitCashEl.value) || 0);
+        const u = Math.max(0, Number(splitUpiEl.value) || 0);
+        if (c + u !== latest.grandTotal) {
+          showToast('Split Mismatch', `Cash (${formatINR(c)}) + UPI (${formatINR(u)}) must equal ${formatINR(latest.grandTotal)}.`, 'alert');
+          return;
+        }
+        breakdown.cash = c;
+        breakdown.upi = u;
+      }
+
+      const items = [{ name: `${st.id} (${s.plannedMins}m)`, amount: latest.baseAmount }];
+      if (latest.overtimeAmount > 0) items.push({ name: `Overtime (${latest.overtimeBlocks}×15m)`, amount: latest.overtimeAmount });
+      (s.fnbItems || []).forEach((it) => items.push({ name: `${it.name} ×${it.qty}`, amount: it.price * it.qty }));
+
+      const bill = {
+        id: 'INV-' + (1001 + state.bills.length),
+        timestamp: Date.now(),
+        stationId: st.id,
+        gamerName: s.gamerName,
+        gamerMobile: s.gamerMobile,
+        baseAmount: latest.baseAmount,
+        overtimeAmount: latest.overtimeAmount,
+        fnbAmount: latest.fnbAmount,
+        discountAmount: latest.discountAmount,
+        gstAmount: latest.gstAmount,
+        total: latest.grandTotal,
+        paymentMode: mode,
+        paymentBreakdown: breakdown,
+        items,
+        voided: false
+      };
+
+      state.bills.unshift(bill);
+      st.session = null;
+      saveState(`Settle bill ${bill.id}`);
+      showToast('Bill Settled', `${bill.id} · ${formatINR(bill.total)} via ${mode}.`, 'ok');
+      closeStationInspector();
+      renderFloorGrid();
+
+      if (state.plan === 'pro') openReceiptModal(bill);
+    });
+  }
+
+  // ==================== VIEW 2: BOOKINGS QUEUE ====================
+  function renderBookingsView() {
+    const sel = document.getElementById('bk-station');
+    sel.innerHTML = state.stations.map((st) => `<option value="${st.id}">${st.id} (${st.type})</option>`).join('');
+
+    const tbody = document.getElementById('bookings-tbody');
+    if (state.bookings.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" data-label="Status">No upcoming reservations in queue.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = state.bookings
+      .slice()
+      .sort((a, b) => a.startTime - b.startTime)
+      .map((bk) => {
+        const minsAway = Math.round((bk.startTime - Date.now()) / 60000);
+        const tag = minsAway <= 15 && minsAway >= -5
+          ? `<span class="status-chip chip-ending"><span class="ti-led ti-led-ending"></span>In ${Math.max(0, minsAway)}m</span>`
+          : formatTime(bk.startTime);
+        return `
+          <tr>
+            <th data-label="Station" class="mono">${escapeHtml(bk.stationId)}</th>
+            <td data-label="Gamer">${escapeHtml(bk.gamerName)} <span class="mono" style="color:var(--ti-ink-muted); font-size:11.5px;">(${escapeHtml(bk.gamerMobile)})</span></td>
+            <td data-label="Start">${tag} · ${bk.durationMins}m</td>
+            <td data-label="Action">
+              <div style="display:flex; gap:6px; justify-content:flex-end;">
+                <button type="button" class="btn-sm btn-accent" data-bk-checkin="${bk.id}">Check In</button>
+                <button type="button" class="btn-sm" data-bk-cancel="${bk.id}">Cancel</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+    tbody.querySelectorAll('[data-bk-checkin]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = state.bookings.findIndex((b) => b.id === btn.dataset.bkCheckin);
+        if (idx === -1) return;
+        const bk = state.bookings[idx];
+        const st = state.stations.find((s) => s.id === bk.stationId);
+        if (!st) return;
+        if (st.session) {
+          showToast('Station Occupied', `${st.id} already has an active session.`, 'alert');
+          return;
+        }
+        let gamer = state.gamers.find((g) => g.mobile === bk.gamerMobile);
+        if (!gamer) {
+          gamer = { id: uid('g'), name: bk.gamerName, mobile: bk.gamerMobile, wallet: 0, khata: 0, khataLimit: 500, visits: 1 };
+          state.gamers.push(gamer);
+        }
+        st.session = {
+          id: uid('ses'),
+          gamerId: gamer.id,
+          gamerName: gamer.name,
+          gamerMobile: gamer.mobile,
+          rateType: 'hourly',
+          hourlyRate: st.hourlyRate,
+          plannedMins: bk.durationMins,
+          startedAt: Date.now(),
+          fnbItems: [],
+          discountPct: 0,
+          overtimeWaived: false,
+          chimePlayed: false
+        };
+        state.bookings.splice(idx, 1);
+        saveState(`Check-in booking ${bk.stationId}`);
+        showToast('Checked In', `${gamer.name} started on ${st.id}.`, 'ok');
+        switchView('floor');
+        openStationInspector(st.id);
+      });
+    });
+
+    tbody.querySelectorAll('[data-bk-cancel]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.bookings = state.bookings.filter((b) => b.id !== btn.dataset.bkCancel);
+        saveState('Cancel booking');
+        renderBookingsView();
+      });
+    });
+  }
+
+  document.getElementById('booking-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const mobile = document.getElementById('bk-mobile').value.trim();
+    const name = document.getElementById('bk-name').value.trim();
+    const stationId = document.getElementById('bk-station').value;
+    const offsetMins = Number(document.getElementById('bk-start-offset').value);
+    const durationMins = Number(document.getElementById('bk-duration').value);
+    if (!/^\d{10}$/.test(mobile)) {
+      showToast('Invalid Mobile', 'Enter a 10-digit mobile number.', 'alert');
+      return;
+    }
+    state.bookings.push({
+      id: uid('bk'),
+      stationId,
+      gamerName: name,
+      gamerMobile: mobile,
+      startTime: Date.now() + offsetMins * 60 * 1000,
+      durationMins
+    });
+    saveState(`Add booking ${stationId}`);
+    e.target.reset();
+    showToast('Reservation Logged', `${stationId} booked for ${name}.`, 'ok');
+    renderBookingsView();
+  });
+
+  // ==================== VIEW 3: WALLETS & KHATA ====================
+  function renderWalletsView() {
+    const q = (document.getElementById('wallet-search').value || '').trim().toLowerCase();
+    const totalWallet = state.gamers.reduce((a, g) => a + g.wallet, 0);
+    const totalKhata = state.gamers.reduce((a, g) => a + g.khata, 0);
+    document.getElementById('stat-total-wallet').textContent = formatINR(totalWallet);
+    document.getElementById('stat-total-khata').textContent = formatINR(totalKhata);
+
+    const list = state.gamers.filter((g) => !q || g.name.toLowerCase().includes(q) || g.mobile.includes(q));
+    const tbody = document.getElementById('wallets-tbody');
+    if (list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" data-label="Result">No matching gamers found.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = list.map((g) => `
+      <tr>
+        <th data-label="Gamer"><strong>${escapeHtml(g.name)}</strong></th>
+        <td data-label="Mobile" class="mono">${escapeHtml(g.mobile)}</td>
+        <td data-label="Wallet" class="mono" style="color:var(--ti-sage);">${formatINR(g.wallet)}</td>
+        <td data-label="Khata" class="mono" style="color:${g.khata > 0 ? 'var(--ti-champagne)' : 'var(--ti-ink-muted)'};">${formatINR(g.khata)} / ${formatINR(g.khataLimit)}</td>
+        <td data-label="Actions">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+            <button type="button" class="btn-sm btn-accent" data-w-topup="${g.id}">Top Up</button>
+            <button type="button" class="btn-sm" data-w-khata="${g.id}" ${g.khata <= 0 ? 'disabled' : ''}>Settle Khata</button>
+            <button type="button" class="btn-sm" data-w-limit="${g.id}" ${state.role !== 'owner' ? 'disabled' : ''}>Limit</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+
+    tbody.querySelectorAll('[data-w-topup]').forEach((btn) => btn.addEventListener('click', () => openGamerActionModal('topup', btn.dataset.wTopup)));
+    tbody.querySelectorAll('[data-w-khata]').forEach((btn) => btn.addEventListener('click', () => openGamerActionModal('khata', btn.dataset.wKhata)));
+    tbody.querySelectorAll('[data-w-limit]').forEach((btn) => btn.addEventListener('click', () => openGamerActionModal('limit', btn.dataset.wLimit)));
+  }
+
+  document.getElementById('wallet-search').addEventListener('input', renderWalletsView);
+  document.getElementById('btn-add-gamer').addEventListener('click', () => openGamerActionModal('new', null));
+
+  function openGamerActionModal(mode, gamerId) {
+    const dlg = document.getElementById('gamer-modal');
+    const title = document.getElementById('gamer-modal-title');
+    const body = document.getElementById('gamer-modal-body');
+    const g = state.gamers.find((x) => x.id === gamerId);
+
+    if (mode === 'new') {
+      title.textContent = 'Register Gamer Account';
+      body.innerHTML = `
+        <form id="gm-form" class="form-grid">
+          <div class="field"><label for="gm-name">Full Name</label><input id="gm-name" required autofocus></div>
+          <div class="field"><label for="gm-mobile">10-Digit Mobile</label><input id="gm-mobile" type="tel" maxlength="10" required></div>
+          <div class="field"><label for="gm-limit">Khata Credit Limit (₹)</label><input id="gm-limit" type="number" min="0" value="500"></div>
+          <div class="dialog-actions">
+            <button type="button" id="gm-cancel">Cancel</button>
+            <button type="submit" class="btn-accent">Create</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('gm-cancel').addEventListener('click', () => dlg.close());
+      document.getElementById('gm-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const mobile = document.getElementById('gm-mobile').value.trim();
+        if (!/^\d{10}$/.test(mobile)) { showToast('Invalid Mobile', 'Enter 10 digits.', 'alert'); return; }
+        state.gamers.push({
+          id: uid('g'),
+          name: document.getElementById('gm-name').value.trim(),
+          mobile,
+          wallet: 0,
+          khata: 0,
+          khataLimit: Math.max(0, Number(document.getElementById('gm-limit').value) || 0),
+          visits: 0
+        });
+        saveState('Add gamer');
+        dlg.close();
+        renderWalletsView();
+      });
+    } else if (mode === 'topup' && g) {
+      title.textContent = `Top Up Wallet · ${g.name}`;
+      body.innerHTML = `
+        <form id="gm-form" class="form-grid">
+          <div class="field"><label for="gm-amt">Amount Paid (₹)</label><input id="gm-amt" type="number" min="50" value="500" required autofocus></div>
+          <div class="ti-slider-block">
+            <div class="ti-slider-head">
+              <span class="ti-slider-label">Bonus Credit Fader</span>
+              <span class="ti-slider-val" id="gm-bonus-val">₹50</span>
+            </div>
+            <div class="ti-slider-well">
+              <div class="ti-slider-ticks" aria-hidden="true"></div>
+              <input id="gm-bonus" type="range" class="ti-slider" min="0" max="250" step="25" value="50" aria-label="Bonus credit amount">
+            </div>
+          </div>
+          <div class="dialog-actions">
+            <button type="button" id="gm-cancel">Cancel</button>
+            <button type="submit" class="btn-accent">Credit Wallet</button>
+          </div>
+        </form>
+      `;
+      const bonusInp = document.getElementById('gm-bonus');
+      const bonusVal = document.getElementById('gm-bonus-val');
+      bonusInp.addEventListener('input', () => { bonusVal.textContent = formatINR(bonusInp.value); });
+      document.getElementById('gm-cancel').addEventListener('click', () => dlg.close());
+      document.getElementById('gm-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amt = Math.max(0, Number(document.getElementById('gm-amt').value) || 0);
+        const bonus = Math.max(0, Number(bonusInp.value) || 0);
+        g.wallet += amt + bonus;
+        saveState(`Top up ${g.name}`);
+        showToast('Wallet Credited', `Added ${formatINR(amt + bonus)} to ${g.name}.`, 'ok');
+        dlg.close();
+        renderWalletsView();
+      });
+    } else if (mode === 'khata' && g) {
+      title.textContent = `Settle Khata · ${g.name}`;
+      body.innerHTML = `
+        <form id="gm-form" class="form-grid">
+          <div class="notice-box">Current Khata Due: <strong class="mono">${formatINR(g.khata)}</strong></div>
+          <div class="field"><label for="gm-amt">Amount Received (₹)</label><input id="gm-amt" type="number" min="1" max="${g.khata}" value="${g.khata}" required autofocus></div>
+          <div class="dialog-actions">
+            <button type="button" id="gm-cancel">Cancel</button>
+            <button type="submit" class="btn-accent">Record Payment</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('gm-cancel').addEventListener('click', () => dlg.close());
+      document.getElementById('gm-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const amt = Math.min(g.khata, Math.max(0, Number(document.getElementById('gm-amt').value) || 0));
+        g.khata -= amt;
+        saveState(`Settle khata ${g.name}`);
+        showToast('Khata Settled', `Received ${formatINR(amt)} from ${g.name}.`, 'ok');
+        dlg.close();
+        renderWalletsView();
+      });
+    } else if (mode === 'limit' && g) {
+      title.textContent = `Edit Khata Limit · ${g.name}`;
+      body.innerHTML = `
+        <form id="gm-form" class="form-grid">
+          <div class="field"><label for="gm-limit">Max Credit Limit (₹)</label><input id="gm-limit" type="number" min="0" value="${g.khataLimit}" required autofocus></div>
+          <div class="dialog-actions">
+            <button type="button" id="gm-cancel">Cancel</button>
+            <button type="submit" class="btn-accent">Update Limit</button>
+          </div>
+        </form>
+      `;
+      document.getElementById('gm-cancel').addEventListener('click', () => dlg.close());
+      document.getElementById('gm-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        g.khataLimit = Math.max(0, Number(document.getElementById('gm-limit').value) || 0);
+        saveState(`Update khata limit ${g.name}`);
+        dlg.close();
+        renderWalletsView();
+      });
+    }
+    dlg.showModal();
+  }
+
+  // ==================== VIEW 4: SHIFT CLOSEOUT & F&B STOCK ====================
+  function getRecordedShiftTotals() {
+    return state.bills.reduce((acc, b) => {
+      if (b.voided) return acc;
+      acc.cash += b.paymentBreakdown.cash || 0;
+      acc.upi += b.paymentBreakdown.upi || 0;
+      return acc;
+    }, { cash: 0, upi: 0 });
+  }
+
+  function renderShiftView() {
+    const exp = getRecordedShiftTotals();
+    document.getElementById('shift-exp-cash').textContent = formatINR(exp.cash);
+    document.getElementById('shift-exp-upi').textContent = formatINR(exp.upi);
+
+    const posBox = document.getElementById('fnb-pos-container');
+    const stockBox = document.getElementById('stock-audit-container');
+
+    if (state.plan !== 'pro') {
+      posBox.innerHTML = renderProGateMarkup(
+        'Standalone F&B Counter POS',
+        'Sell snacks and drinks to walk-in customers with automatic 1-unit fridge stock deduction. Available in Pro (₹799/mo).'
+      );
+      stockBox.innerHTML = renderProGateMarkup(
+        'Fridge Unit Stock Reconciliation',
+        'Compare expected unit stock against physical fridge counts at shift closeout to flag pilferage immediately. Available in Pro (₹799/mo).'
+      );
+      attachProGateButtons(posBox);
+      attachProGateButtons(stockBox);
+      return;
+    }
+
+    const cartEntries = Object.entries(fnbWalkinCart).filter(([, q]) => q > 0);
+    const cartTotal = cartEntries.reduce((sum, [id, q]) => {
+      const it = state.fnbInventory.find((x) => x.id === id);
+      return sum + (it ? it.price * q : 0);
+    }, 0);
+
+    posBox.innerHTML = `
+      <div class="panel-head">
+        <h2 class="panel-title">Standalone F&amp;B Counter POS</h2>
+        <span class="pro-tag">PRO</span>
+      </div>
+      <div class="fnb-mini-grid" style="margin-bottom:12px;">
+        ${state.fnbInventory.map((it) => {
+          const left = Math.max(0, it.opening - it.sold - (fnbWalkinCart[it.id] || 0));
+          return `<button type="button" class="fnb-chip" data-pos-add="${it.id}" ${left <= 0 ? 'disabled' : ''}>
+            <span>${escapeHtml(it.name)}</span>
+            <span class="mono">${formatINR(it.price)} (${left})</span>
+          </button>`;
+        }).join('')}
+      </div>
+      <div class="kv-list" style="margin-bottom:10px;">
+        ${cartEntries.length === 0
+          ? `<div class="notice-box">Press any snack key above to build a quick walk-in bill.</div>`
+          : cartEntries.map(([id, q]) => {
+              const it = state.fnbInventory.find((x) => x.id === id);
+              return `<div class="kv-row"><span>${escapeHtml(it.name)} ×${q}</span><span class="mono">${formatINR(it.price * q)}</span></div>`;
+            }).join('') + `<div class="kv-row total"><span>Walk-In Total</span><span class="mono">${formatINR(cartTotal)}</span></div>`
+        }
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-accent btn-sm" id="pos-settle-cash" ${cartTotal === 0 ? 'disabled' : ''}>Settle Cash</button>
+        <button type="button" class="btn-accent btn-sm" id="pos-settle-upi" ${cartTotal === 0 ? 'disabled' : ''}>Settle UPI</button>
+        <button type="button" class="btn-sm" id="pos-clear" ${cartTotal === 0 ? 'disabled' : ''}>Clear</button>
+      </div>
+    `;
+
+    posBox.querySelectorAll('[data-pos-add]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.posAdd;
+        fnbWalkinCart[id] = (fnbWalkinCart[id] || 0) + 1;
+        renderShiftView();
+      });
+    });
+
+    const settleWalkin = (mode) => {
+      if (cartTotal <= 0) return;
+      const items = [];
+      for (const [id, q] of cartEntries) {
+        const inv = state.fnbInventory.find((x) => x.id === id);
+        if (inv) {
+          inv.sold += q;
+          items.push({ name: `${inv.name} ×${q}`, amount: inv.price * q });
+        }
+      }
+      const bill = {
+        id: 'INV-' + (1001 + state.bills.length),
+        timestamp: Date.now(),
+        stationId: 'COUNTER',
+        gamerName: 'Walk-in Snack',
+        gamerMobile: '-',
+        baseAmount: 0,
+        overtimeAmount: 0,
+        fnbAmount: cartTotal,
+        discountAmount: 0,
+        gstAmount: 0,
+        total: cartTotal,
+        paymentMode: mode,
+        paymentBreakdown: { cash: mode === 'Cash' ? cartTotal : 0, upi: mode === 'UPI' ? cartTotal : 0, wallet: 0, khata: 0 },
+        items,
+        voided: false
+      };
+      state.bills.unshift(bill);
+      fnbWalkinCart = {};
+      saveState(`Walk-in F&B ${bill.id}`);
+      showToast('Snack Bill Settled', `${formatINR(cartTotal)} via ${mode}. Fridge stock updated.`, 'ok');
+      renderShiftView();
+    };
+
+    document.getElementById('pos-settle-cash')?.addEventListener('click', () => settleWalkin('Cash'));
+    document.getElementById('pos-settle-upi')?.addEventListener('click', () => settleWalkin('UPI'));
+    document.getElementById('pos-clear')?.addEventListener('click', () => { fnbWalkinCart = {}; renderShiftView(); });
+
+    stockBox.innerHTML = `
+      <div class="panel-head">
+        <h2 class="panel-title">Fridge Unit Stock Audit</h2>
+        <button type="button" class="btn-icon" data-help="stock" aria-label="Help: Stock Entry">?</button>
+      </div>
+      <form id="stock-audit-form">
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="Fridge Stock Reconciliation">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Price</th>
+                <th>Opening</th>
+                <th>Sold</th>
+                <th>Expected</th>
+                <th>Physical Count</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${state.fnbInventory.map((it) => {
+                const expected = Math.max(0, it.opening - it.sold);
+                return `
+                  <tr>
+                    <th data-label="Item"><strong>${escapeHtml(it.name)}</strong></th>
+                    <td data-label="Price" class="mono">${formatINR(it.price)}</td>
+                    <td data-label="Opening" class="mono">${it.opening}</td>
+                    <td data-label="Sold" class="mono">${it.sold}</td>
+                    <td data-label="Expected" class="mono" style="color:var(--ti-sage);">${expected}</td>
+                    <td data-label="Physical Count">
+                      <input type="number" min="0" value="${expected}" data-phys-id="${it.id}" class="phys-input-num">
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <span class="section-sub" style="margin:0;">Any shortage between Expected and Physical Count logs a <span class="mono">STOCK_VARIANCE</span> audit entry.</span>
+          <button type="submit" class="btn-accent">Verify Fridge Stock</button>
+        </div>
+      </form>
+    `;
+
+    stockBox.querySelectorAll('[data-help]').forEach((b) => b.addEventListener('click', () => openHelpModal(b.dataset.help)));
+    document.getElementById('stock-audit-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      let totalMissingValue = 0;
+      const missingDetails = [];
+      stockBox.querySelectorAll('[data-phys-id]').forEach((inp) => {
+        const inv = state.fnbInventory.find((x) => x.id === inp.dataset.physId);
+        if (!inv) return;
+        const expected = Math.max(0, inv.opening - inv.sold);
+        const physical = Math.max(0, Number(inp.value) || 0);
+        const diff = expected - physical;
+        if (diff !== 0) {
+          const val = diff * inv.price;
+          totalMissingValue += Math.abs(val);
+          missingDetails.push(`${inv.name}: ${diff > 0 ? '-' + diff : '+' + Math.abs(diff)} unit(s) (${formatINR(Math.abs(val))})`);
+          state.stockVariances.unshift({
+            timestamp: Date.now(),
+            item: inv.name,
+            expected,
+            physical,
+            diff,
+            value: val
+          });
+        }
+      });
+
+      if (missingDetails.length > 0) logAuditAndAlert('STOCK_VARIANCE', totalMissingValue, missingDetails.join('; '));
+      else showToast('Stock Verified', 'All fridge unit counts match expected stock.', 'ok');
+    });
+  }
+
+  ['shift-actual-cash', 'shift-actual-upi'].forEach((id) => {
+    document.getElementById(id).addEventListener('input', () => {
+      const exp = getRecordedShiftTotals();
+      const actCash = Number(document.getElementById('shift-actual-cash').value || 0);
+      const actUpi = Number(document.getElementById('shift-actual-upi').value || 0);
+      const diffCash = actCash - exp.cash;
+      const diffUpi = actUpi - exp.upi;
+      const totalDiff = diffCash + diffUpi;
+      const box = document.getElementById('shift-variance-preview');
+      box.className = 'notice-box ' + (totalDiff < -50 ? 'notice-danger' : totalDiff < 0 ? 'notice-warn' : 'notice-ok');
+      box.innerHTML = `Cash variance: <strong class="mono">${diffCash >= 0 ? '+' : ''}${formatINR(diffCash)}</strong> · UPI variance: <strong class="mono">${diffUpi >= 0 ? '+' : ''}${formatINR(diffUpi)}</strong>`;
+    });
+  });
+
+  document.getElementById('shift-closeout-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const exp = getRecordedShiftTotals();
+    const actCash = Number(document.getElementById('shift-actual-cash').value || 0);
+    const actUpi = Number(document.getElementById('shift-actual-upi').value || 0);
+    const note = document.getElementById('shift-note').value.trim();
+    const shortage = (exp.cash + exp.upi) - (actCash + actUpi);
+
+    if (shortage > 50 && !note) {
+      showToast('Handover Note Required', 'Explain shortages over ₹50 before closing shift.', 'alert');
+      return;
+    }
+
+    state.shiftCloseouts.unshift({
+      timestamp: Date.now(),
+      expectedCash: exp.cash,
+      actualCash: actCash,
+      expectedUpi: exp.upi,
+      actualUpi: actUpi,
+      shortage,
+      note
+    });
+
+    if (shortage > 50 && state.plan === 'pro') {
+      logAuditAndAlert('SHIFT_SHORTAGE', shortage, note || 'Shift drawer shortage');
+    } else if (shortage > 50) {
+      saveState('Shift closeout with shortage');
+      showToast('Shift Closed (Variance)', `Shortage of ${formatINR(shortage)} recorded.`, 'alert');
+    } else {
+      saveState('Shift closeout clean');
+      showToast('Shift Closed', 'Drawer cash and UPI reconciled cleanly.', 'ok');
+    }
+    e.target.reset();
+  });
+
+  // ==================== VIEW 5: AUDIT LOGS (Pro Only) ====================
+  function renderAuditView() {
+    const body = document.getElementById('audit-view-body');
+    if (state.plan !== 'pro') {
+      body.innerHTML = renderProGateMarkup(
+        'Anti-Theft Audit Logs & Owner Push Alerts',
+        'Track every voided bill, discount over 10%, waived overtime block, shift cash shortage, and fridge stock variance in an immutable log. Available in Pro (₹799/mo).'
+      );
+      attachProGateButtons(body);
+      return;
+    }
+
+    const filter = document.getElementById('audit-filter').value;
+    const logs = state.auditLogs.filter((l) => filter === 'ALL' || l.action === filter);
+
+    body.innerHTML = `
+      <div class="table-wrapper" tabindex="0" role="region" aria-label="Immutable Anti-Theft Audit Log">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Staff</th>
+              <th>Action</th>
+              <th>Amount</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${logs.length === 0
+              ? `<tr><td colspan="5" data-label="Status">No audit entries for this filter.</td></tr>`
+              : logs.map((l) => `
+                <tr>
+                  <th data-label="Timestamp" class="mono">${formatTime(l.timestamp)}</th>
+                  <td data-label="Staff">${escapeHtml(l.staff)}</td>
+                  <td data-label="Action"><span class="status-chip chip-overtime"><span class="ti-led ti-led-overtime"></span>${escapeHtml(l.action)}</span></td>
+                  <td data-label="Amount" class="mono">${formatINR(l.amount)}</td>
+                  <td data-label="Reason">${escapeHtml(l.reason)}</td>
+                </tr>
+              `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  document.getElementById('audit-filter').addEventListener('change', renderAuditView);
+
+  // ==================== VIEW 6: GST, RECEIPTS & REPORTS (Pro Only) ====================
+  function renderReportsView() {
+    const body = document.getElementById('reports-view-body');
+    if (state.plan !== 'pro') {
+      body.innerHTML = renderProGateMarkup(
+        'GST Invoicing, 58mm/80mm Thermal Receipts & CSV Reports',
+        'Enable CGST 9% + SGST 9% billing with your cafe GSTIN, print formatted thermal receipts, and export daily revenue, stock variance, and GST summaries to CSV. Available in Pro (₹799/mo).'
+      );
+      attachProGateButtons(body);
+      return;
+    }
+
+    const validBills = state.bills.filter((b) => !b.voided);
+    const totalRev = validBills.reduce((a, b) => a + b.total, 0);
+    const totalGst = validBills.reduce((a, b) => a + (b.gstAmount || 0), 0);
+    const activeCount = state.stations.filter((s) => Boolean(s.session)).length;
+    const utilPct = state.stations.length ? Math.round((activeCount / state.stations.length) * 100) : 0;
+    const stockVarVal = state.stockVariances.reduce((a, v) => a + Math.abs(v.value), 0);
+
+    body.innerHTML = `
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="stat-tile"><div class="stat-label">Today Revenue</div><div class="stat-val" style="color:var(--ti-champagne);">${formatINR(totalRev)}</div></div>
+        <div class="stat-tile"><div class="stat-label">Live Utilization</div><div class="stat-val" style="color:var(--ti-sage);">${utilPct}% (${activeCount}/${state.stations.length})</div></div>
+        <div class="stat-tile"><div class="stat-label">GST Collected</div><div class="stat-val">${formatINR(totalGst)}</div></div>
+        <div class="stat-tile"><div class="stat-label">Stock Variance</div><div class="stat-val" style="color:${stockVarVal > 0 ? 'var(--ti-error)' : 'var(--ti-ink)'};">${formatINR(stockVarVal)}</div></div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:14px;">
+        <div class="panel">
+          <div class="panel-head"><h2 class="panel-title">GST Configuration (CGST 9% + SGST 9%)</h2></div>
+          <form id="gst-config-form" class="form-grid">
+            <div class="ti-toggle-wrap" style="justify-content:space-between; width:100%;">
+              <span class="ti-toggle-opt is-on">Apply 18% GST on Invoices</span>
+              <div style="display:inline-flex; align-items:center; gap:8px;">
+                <span class="ti-led ${state.lounge.gstEnabled ? 'ti-led-active' : 'ti-led-available'}" id="led-gst"></span>
+                <button type="button" class="ti-switch accent-champagne" id="sw-gst" role="switch" aria-checked="${state.lounge.gstEnabled}" aria-label="Toggle 18 percent GST">
+                  <span class="ti-switch-thumb"></span>
+                </button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="gst-gstin">Cafe GSTIN</label>
+              <input id="gst-gstin" class="mono" value="${escapeHtml(state.lounge.gstin)}" maxlength="15">
+            </div>
+            <div><button type="submit" class="btn-accent btn-sm">Save GST Settings</button></div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2 class="panel-title">Export CSV Reports</h2></div>
+          <p class="section-sub" style="margin:0 0 12px;">Download client-side CSV files directly from current sandbox records.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn-sm" id="exp-rev-csv">Export Daily Revenue CSV</button>
+            <button type="button" class="btn-sm" id="exp-gst-csv">Export GST Summary CSV</button>
+            <button type="button" class="btn-sm" id="exp-stk-csv">Export Stock Variance CSV</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">Settled Bills &amp; Thermal Receipts</h2></div>
+        <div class="table-wrapper" tabindex="0" role="region" aria-label="Settled Bills">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Invoice</th>
+                <th>Time</th>
+                <th>Station / Gamer</th>
+                <th>Mode</th>
+                <th>Total</th>
+                <th>Receipt</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${validBills.map((b) => `
+                <tr>
+                  <th data-label="Invoice" class="mono">${escapeHtml(b.id)}</th>
+                  <td data-label="Time" class="mono">${formatTime(b.timestamp)}</td>
+                  <td data-label="Station">${escapeHtml(b.stationId)} · ${escapeHtml(b.gamerName)}</td>
+                  <td data-label="Mode">${escapeHtml(b.paymentMode)}</td>
+                  <td data-label="Total" class="mono">${formatINR(b.total)}</td>
+                  <td data-label="Receipt"><button type="button" class="btn-sm" data-print-bill="${b.id}">Print</button></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+
+    let gstDraft = state.lounge.gstEnabled;
+    const swGst = document.getElementById('sw-gst');
+    const ledGst = document.getElementById('led-gst');
+    swGst.addEventListener('click', () => {
+      gstDraft = !gstDraft;
+      swGst.setAttribute('aria-checked', String(gstDraft));
+      ledGst.className = 'ti-led ' + (gstDraft ? 'ti-led-active' : 'ti-led-available');
+    });
+
+    document.getElementById('gst-config-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.lounge.gstEnabled = gstDraft;
+      state.lounge.gstin = document.getElementById('gst-gstin').value.trim().toUpperCase();
+      saveState('Update GST config');
+      showToast('GST Updated', `GST is ${state.lounge.gstEnabled ? 'ON' : 'OFF'} (${state.lounge.gstin}).`, 'ok');
+    });
+
+    body.querySelectorAll('[data-print-bill]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const bill = state.bills.find((b) => b.id === btn.dataset.printBill);
+        if (bill) openReceiptModal(bill);
+      });
+    });
+
+    document.getElementById('exp-rev-csv').addEventListener('click', () => {
+      const rows = [['Invoice', 'Time', 'Station', 'Gamer', 'Mode', 'Base', 'Overtime', 'FnB', 'GST', 'Total']];
+      validBills.forEach((b) => rows.push([b.id, new Date(b.timestamp).toISOString(), b.stationId, b.gamerName, b.paymentMode, b.baseAmount, b.overtimeAmount, b.fnbAmount, b.gstAmount, b.total]));
+      downloadCsv('kade-daily-revenue.csv', rows);
+    });
+
+    document.getElementById('exp-gst-csv').addEventListener('click', () => {
+      const rows = [['Invoice', 'GSTIN', 'TaxableValue', 'CGST_9', 'SGST_9', 'TotalTax', 'InvoiceTotal']];
+      validBills.forEach((b) => {
+        const tax = b.gstAmount || 0;
+        const taxable = b.total - tax;
+        rows.push([b.id, state.lounge.gstin, taxable, (tax / 2).toFixed(2), (tax / 2).toFixed(2), tax, b.total]);
+      });
+      downloadCsv('kade-gst-summary.csv', rows);
+    });
+
+    document.getElementById('exp-stk-csv').addEventListener('click', () => {
+      const rows = [['Timestamp', 'Item', 'Expected', 'Physical', 'VarianceUnits', 'VarianceINR']];
+      state.stockVariances.forEach((v) => rows.push([new Date(v.timestamp).toISOString(), v.item, v.expected, v.physical, v.diff, v.value]));
+      downloadCsv('kade-stock-variance.csv', rows);
+    });
+  }
+
+  function downloadCsv(filename, rows) {
+    const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('CSV Exported', `Downloaded ${filename}.`, 'ok');
+  }
+
+  function renderProGateMarkup(title, desc) {
+    return `
+      <div class="pro-gate">
+        <span class="pro-tag">PRO MODULE · ₹799/MO</span>
+        <h3>${escapeHtml(title)}</h3>
+        <p>${escapeHtml(desc)}</p>
+        <button type="button" class="btn-accent btn-sm" data-switch-pro="true">Switch Tier to Pro ₹799</button>
+      </div>
+    `;
+  }
+
+  function attachProGateButtons(container) {
+    container.querySelectorAll('[data-switch-pro]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.plan = 'pro';
+        saveState('Switch plan to Pro');
+        syncSandboxControls();
+        renderActiveView();
+        showToast('Plan Switched', 'Pro ₹799/mo modules unlocked.', 'ok');
+      });
+    });
+  }
+
+  // ==================== MODALS: PIN, CONFLICT, RECEIPT, ALERTS, WIZARD, HELP ====================
+  function requireOwnerApproval(action, desc, amount, onApproved) {
+    if (state.role === 'owner') {
+      const reason = window.prompt(`${desc}\nEnter audit reason (Owner):`, 'Owner approved');
+      if (reason === null) return;
+      onApproved(reason.trim() || 'Owner approved');
+      return;
+    }
+    pendingPinCallback = onApproved;
+    document.getElementById('pin-dialog-desc').textContent = desc;
+    document.getElementById('pin-input').value = '';
+    document.getElementById('pin-reason').value = '';
+    document.getElementById('pin-error').hidden = true;
+    document.getElementById('pin-dialog').showModal();
+  }
+
+  document.getElementById('pin-cancel-btn').addEventListener('click', () => {
+    pendingPinCallback = null;
+    document.getElementById('pin-dialog').close();
+  });
+
+  document.getElementById('pin-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const pin = document.getElementById('pin-input').value.trim();
+    const reason = document.getElementById('pin-reason').value.trim();
+    const errEl = document.getElementById('pin-error');
+    if (hashPin(pin) !== state.ownerPinHash) {
+      errEl.textContent = 'Incorrect Owner PIN. Demo PIN is 1234.';
+      errEl.hidden = false;
+      return;
+    }
+    if (!reason) {
+      errEl.textContent = 'A reason is required for the immutable audit log.';
+      errEl.hidden = false;
+      return;
+    }
+    const cb = pendingPinCallback;
+    pendingPinCallback = null;
+    document.getElementById('pin-dialog').close();
+    if (cb) cb(reason);
+  });
+
+  function openConflictModal(booking, onProceed) {
+    pendingConflictCallback = onProceed;
+    document.getElementById('conflict-dialog-body').innerHTML =
+      `<strong>${escapeHtml(booking.stationId)}</strong> is reserved for <strong>${escapeHtml(booking.gamerName)}</strong> at <span class="mono">${formatTime(booking.startTime)}</span> (within 15 minutes). Starting a walk-in now may overlap with this booking.`;
+    document.getElementById('conflict-dialog').showModal();
+  }
+
+  document.getElementById('conflict-cancel-btn').addEventListener('click', () => {
+    pendingConflictCallback = null;
+    document.getElementById('conflict-dialog').close();
+  });
+
+  document.getElementById('conflict-proceed-btn').addEventListener('click', () => {
+    const cb = pendingConflictCallback;
+    pendingConflictCallback = null;
+    document.getElementById('conflict-dialog').close();
+    if (cb) cb();
+  });
+
+  function openReceiptModal(bill) {
+    const paper = document.getElementById('receipt-paper');
+    const halfTax = (bill.gstAmount || 0) / 2;
+    paper.innerHTML = `
+      <div class="receipt-center">
+        <strong>${escapeHtml(state.lounge.name)}</strong><br>
+        ${escapeHtml(state.lounge.address)}<br>
+        ${bill.gstAmount > 0 ? `GSTIN: ${escapeHtml(state.lounge.gstin)}<br>` : ''}
+      </div>
+      <hr class="receipt-hr">
+      <div class="receipt-row"><span>Inv: ${escapeHtml(bill.id)}</span><span>${formatTime(bill.timestamp)}</span></div>
+      <div class="receipt-row"><span>Station: ${escapeHtml(bill.stationId)}</span><span>${escapeHtml(bill.paymentMode)}</span></div>
+      <div>Gamer: ${escapeHtml(bill.gamerName)}</div>
+      <hr class="receipt-hr">
+      ${bill.items.map((it) => `<div class="receipt-row"><span>${escapeHtml(it.name)}</span><span>${formatINR(it.amount)}</span></div>`).join('')}
+      ${bill.discountAmount > 0 ? `<div class="receipt-row"><span>Discount</span><span>-${formatINR(bill.discountAmount)}</span></div>` : ''}
+      ${bill.gstAmount > 0 ? `
+        <hr class="receipt-hr">
+        <div class="receipt-row"><span>CGST (9%)</span><span>₹${halfTax.toFixed(2)}</span></div>
+        <div class="receipt-row"><span>SGST (9%)</span><span>₹${halfTax.toFixed(2)}</span></div>
+      ` : ''}
+      <hr class="receipt-hr">
+      <div class="receipt-row"><strong>GRAND TOTAL</strong><strong>${formatINR(bill.total)}</strong></div>
+      <hr class="receipt-hr">
+      <div class="receipt-center">Thank you for playing · Kade</div>
+    `;
+    document.getElementById('receipt-dialog').showModal();
+  }
+
+  document.getElementById('btn-w58').addEventListener('click', () => {
+    document.getElementById('receipt-paper').classList.remove('width-80');
+    document.getElementById('btn-w58').setAttribute('aria-pressed', 'true');
+    document.getElementById('btn-w80').setAttribute('aria-pressed', 'false');
+  });
+  document.getElementById('btn-w80').addEventListener('click', () => {
+    document.getElementById('receipt-paper').classList.add('width-80');
+    document.getElementById('btn-w58').setAttribute('aria-pressed', 'false');
+    document.getElementById('btn-w80').setAttribute('aria-pressed', 'true');
+  });
+  document.getElementById('receipt-close-btn').addEventListener('click', () => document.getElementById('receipt-dialog').close());
+  document.getElementById('receipt-print-btn').addEventListener('click', () => window.print());
+
+  document.getElementById('btn-open-alerts').addEventListener('click', () => {
+    state.ownerAlerts.forEach((a) => { a.unread = false; });
+    saveState();
+    updateAlertBadge();
+    const list = document.getElementById('alerts-feed-list');
+    list.innerHTML = state.ownerAlerts.length === 0
+      ? `<div class="notice-box">No owner push alerts triggered yet.</div>`
+      : state.ownerAlerts.map((a) => `
+          <div class="alert-item">
+            <div class="alert-meta"><span>${escapeHtml(a.action)}</span><span>${formatTime(a.timestamp)}</span></div>
+            <div>${escapeHtml(a.message)}</div>
+          </div>
+        `).join('');
+    document.getElementById('alerts-dialog').showModal();
+  });
+  document.getElementById('alerts-close-btn').addEventListener('click', () => document.getElementById('alerts-dialog').close());
+
+  // 3-Minute Setup Wizard
+  let wizardDraft = null;
+  function openWizard() {
+    wizardStep = 1;
+    wizardDraft = {
+      counts: { ...state.stationCounts },
+      rates: { ...state.rates },
+      fnb: state.fnbInventory.map((i) => ({ ...i }))
+    };
+    renderWizardStep();
+    document.getElementById('wizard-dialog').showModal();
+  }
+
+  function renderWizardStep() {
+    document.querySelectorAll('.wiz-step').forEach((el) => {
+      el.classList.toggle('active', Number(el.dataset.step) === wizardStep);
+    });
+    document.getElementById('wizard-back-btn').disabled = wizardStep === 1;
+    document.getElementById('wizard-next-btn').textContent = wizardStep === 3 ? 'Apply & Rebuild Floor' : 'Next';
+
+    const body = document.getElementById('wizard-body');
+    if (wizardStep === 1) {
+      body.innerHTML = `
+        <p class="section-sub" style="margin:0 0 10px;">Set station counts for your lounge floor (5–20 stations recommended).</p>
+        <div class="form-row-2">
+          <div class="field"><label for="wiz-pc">Gaming PCs</label><input id="wiz-pc" type="number" min="0" max="20" value="${wizardDraft.counts.PC}"></div>
+          <div class="field"><label for="wiz-ps5">PS5 / Consoles</label><input id="wiz-ps5" type="number" min="0" max="12" value="${wizardDraft.counts.PS5}"></div>
+          <div class="field"><label for="wiz-vr">VR Bays</label><input id="wiz-vr" type="number" min="0" max="6" value="${wizardDraft.counts.VR}"></div>
+          <div class="field"><label for="wiz-snk">Snooker Tables</label><input id="wiz-snk" type="number" min="0" max="6" value="${wizardDraft.counts.SNK}"></div>
+        </div>
+      `;
+    } else if (wizardStep === 2) {
+      body.innerHTML = `
+        <p class="section-sub" style="margin:0 0 10px;">Set default hourly INR rates per station type.</p>
+        <div class="form-row-2">
+          <div class="field"><label for="wiz-r-pc">PC Rate (₹/hr)</label><input id="wiz-r-pc" type="number" min="20" value="${wizardDraft.rates.PC}"></div>
+          <div class="field"><label for="wiz-r-ps5">PS5 Rate (₹/hr)</label><input id="wiz-r-ps5" type="number" min="20" value="${wizardDraft.rates.PS5}"></div>
+          <div class="field"><label for="wiz-r-vr">VR Rate (₹/hr)</label><input id="wiz-r-vr" type="number" min="20" value="${wizardDraft.rates.VR}"></div>
+          <div class="field"><label for="wiz-r-snk">Snooker Rate (₹/hr)</label><input id="wiz-r-snk" type="number" min="20" value="${wizardDraft.rates.SNK}"></div>
+        </div>
+      `;
+    } else {
+      body.innerHTML = `
+        <p class="section-sub" style="margin:0 0 10px;">Edit your top 5 snacks/drinks selling price and opening unit stock.</p>
+        <div class="form-grid">
+          ${wizardDraft.fnb.map((it, idx) => `
+            <div class="grid-3" style="gap:6px;">
+              <input data-wf-name="${idx}" value="${escapeHtml(it.name)}" aria-label="Item name" class="phys-input-num" style="width:100%; font-family:var(--font-sans);">
+              <input data-wf-price="${idx}" type="number" min="5" value="${it.price}" aria-label="Price INR" class="phys-input-num" style="width:100%;">
+              <input data-wf-open="${idx}" type="number" min="0" value="${it.opening}" aria-label="Opening stock" class="phys-input-num" style="width:100%;">
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+  }
+
+  function captureWizardStep() {
+    if (wizardStep === 1) {
+      wizardDraft.counts = {
+        PC: Math.max(0, Math.min(20, Number(document.getElementById('wiz-pc').value) || 0)),
+        PS5: Math.max(0, Math.min(12, Number(document.getElementById('wiz-ps5').value) || 0)),
+        VR: Math.max(0, Math.min(6, Number(document.getElementById('wiz-vr').value) || 0)),
+        SNK: Math.max(0, Math.min(6, Number(document.getElementById('wiz-snk').value) || 0))
+      };
+    } else if (wizardStep === 2) {
+      wizardDraft.rates = {
+        PC: Math.max(20, Number(document.getElementById('wiz-r-pc').value) || 80),
+        PS5: Math.max(20, Number(document.getElementById('wiz-r-ps5').value) || 150),
+        VR: Math.max(20, Number(document.getElementById('wiz-r-vr').value) || 250),
+        SNK: Math.max(20, Number(document.getElementById('wiz-r-snk').value) || 180)
+      };
+    } else {
+      wizardDraft.fnb.forEach((it, idx) => {
+        it.name = document.querySelector(`[data-wf-name="${idx}"]`).value.trim() || it.name;
+        it.price = Math.max(5, Number(document.querySelector(`[data-wf-price="${idx}"]`).value) || it.price);
+        it.opening = Math.max(0, Number(document.querySelector(`[data-wf-open="${idx}"]`).value) || 0);
+        it.sold = 0;
+      });
+    }
+  }
+
+  document.getElementById('btn-open-wizard').addEventListener('click', openWizard);
+  document.getElementById('wizard-close-btn').addEventListener('click', () => document.getElementById('wizard-dialog').close());
+  document.getElementById('wizard-back-btn').addEventListener('click', () => {
+    captureWizardStep();
+    wizardStep = Math.max(1, wizardStep - 1);
+    renderWizardStep();
+  });
+  document.getElementById('wizard-next-btn').addEventListener('click', () => {
+    captureWizardStep();
+    if (wizardStep < 3) {
+      wizardStep++;
+      renderWizardStep();
+    } else {
+      state.stationCounts = wizardDraft.counts;
+      state.rates = wizardDraft.rates;
+      state.stations = buildStationsFromCounts(state.stationCounts, state.rates);
+      state.fnbInventory = wizardDraft.fnb;
+      selectedStationId = null;
+      saveState('Setup wizard applied');
+      document.getElementById('wizard-dialog').close();
+      switchView('floor');
+      showToast('Floor Rebuilt', `Configured ${state.stations.length} stations and updated rates & fridge stock.`, 'ok');
+    }
+  });
+
+  // 60-Second English / Hinglish Embedded Help
+  const HELP_CONTENT = {
+    shift: {
+      title: 'Shift Closeout (60-Sec Guide)',
+      en: [
+        '1. Count physical cash in the drawer and verify UPI receipts on the phone/soundbox.',
+        '2. Enter both totals into Cash & UPI Closeout. Kade compares them with recorded shift sales.',
+        '3. If shortage is over ₹50, add a clear reason. Pro automatically logs SHIFT_SHORTAGE and alerts the owner.'
+      ],
+      hi: [
+        '1. Galla (drawer) ka physical cash gino aur phone/soundbox par UPI total check karo.',
+        '2. Dono numbers Shift Closeout me daalo. Kade recorded sales se compare karega.',
+        '3. Agar ₹50 se zyada kami hai, reason zaroor likho. Pro me owner ko instant alert jaata hai.'
+      ]
+    },
+    stock: {
+      title: 'Fridge Stock Entry (60-Sec Guide)',
+      en: [
+        '1. Every Red Bull, Coke, or Maggi billed automatically deducts 1 unit from Expected Stock.',
+        '2. At shift end, count actual bottles/packets in the fridge and enter Physical Count.',
+        '3. Any gap logs a STOCK_VARIANCE entry so missing units are caught immediately.'
+      ],
+      hi: [
+        '1. Har bill kiya hua Red Bull, Coke ya Maggi automatically Expected Stock se 1 unit kam karta hai.',
+        '2. Shift khatam hone par fridge me bachi hui bottles gino aur Physical Count me bharo.',
+        '3. Koi bhi difference aane par STOCK_VARIANCE log hota hai taaki leakage turant pakdi jaaye.'
+      ]
+    },
+    overtime: {
+      title: 'Overtime Grace & Owner PIN',
+      en: [
+        '1. At ≤10 mins left, the station module LED turns champagne amber and plays an audio chime.',
+        '2. At 00:00, a 5-minute grace countdown starts. After grace, 15-minute overtime blocks auto-append.',
+        '3. Counter Staff cannot waive overtime, void bills, or discount >10% without the Owner PIN (demo: 1234) and a logged reason.'
+      ],
+      hi: [
+        '1. 10 minute bache hone par station LED amber ho jaata hai aur chime bajta hai.',
+        '2. 00:00 par 5 minute ka grace time shuru hota hai. Uske baad har 15 minute ka block auto-add hota hai.',
+        '3. Counter Staff overtime waive, bill void ya >10% discount bina Owner PIN (demo: 1234) aur reason ke nahi kar sakta.'
+      ]
+    }
+  };
+
+  function openHelpModal(topic) {
+    helpTopic = HELP_CONTENT[topic] ? topic : 'shift';
+    renderHelpModal();
+    document.getElementById('help-dialog').showModal();
+  }
+
+  function renderHelpModal() {
+    const data = HELP_CONTENT[helpTopic];
+    document.getElementById('help-dialog-title').textContent = data.title;
+    document.getElementById('help-lang-en').setAttribute('aria-pressed', String(helpLang === 'en'));
+    document.getElementById('help-lang-hi').setAttribute('aria-pressed', String(helpLang === 'hi'));
+    const lines = data[helpLang];
+    document.getElementById('help-dialog-body').innerHTML = lines.map((l) => `<div class="notice-box">${escapeHtml(l)}</div>`).join('');
+  }
+
+  document.getElementById('help-lang-en').addEventListener('click', () => { helpLang = 'en'; renderHelpModal(); });
+  document.getElementById('help-lang-hi').addEventListener('click', () => { helpLang = 'hi'; renderHelpModal(); });
+  document.getElementById('help-close-btn').addEventListener('click', () => document.getElementById('help-dialog').close());
+  document.getElementById('btn-help-overtime-top').addEventListener('click', () => openHelpModal('overtime'));
+  document.querySelectorAll('[data-help]').forEach((b) => b.addEventListener('click', () => openHelpModal(b.dataset.help)));
+
+  // ==================== GLOBAL EVENT WIRING ====================
+  document.querySelectorAll('.nav-btn').forEach((btn) => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+
+  document.querySelectorAll('[data-filter]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      floorFilter = btn.dataset.filter;
+      document.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      renderFloorGrid();
+    });
+  });
+
+  document.getElementById('station-grid').addEventListener('click', (e) => {
+    const card = e.target.closest('[data-station-id]');
+    if (!card) return;
+    openStationInspector(card.dataset.stationId);
+  });
+
+  // Physical Toggle Switches Wiring
+  document.getElementById('sw-role').addEventListener('click', () => {
+    state.role = state.role === 'owner' ? 'staff' : 'owner';
+    saveState();
+    syncSandboxControls();
+    renderActiveView();
+    showToast('Role Switched', `Active role: ${state.role === 'owner' ? 'Owner' : 'Counter Staff'}.`);
+  });
+
+  document.getElementById('sw-plan').addEventListener('click', () => {
+    state.plan = state.plan === 'pro' ? 'base' : 'pro';
+    saveState();
+    syncSandboxControls();
+    renderActiveView();
+    showToast('Tier Switched', `Active package: ${state.plan === 'pro' ? 'Pro ₹799/mo' : 'Base ₹399/mo'}.`);
+  });
+
+  document.getElementById('sw-net').addEventListener('click', () => {
+    const nextOnline = !state.online;
+    if (nextOnline) {
+      const flushed = state.offlineQueue.length;
+      state.offlineQueue = [];
+      state.online = true;
+      saveState();
+      showToast('Back Online', flushed > 0 ? `Synced ${flushed} queued mutation(s) from localStorage.` : 'Connection restored.', 'ok');
+    } else {
+      state.online = false;
+      saveState();
+      showToast('Offline Mode Active', 'Timers continue ticking from UTC started_at; changes queued locally.', 'alert');
+    }
+    syncSandboxControls();
+  });
+
+  document.getElementById('btn-reset-sandbox').addEventListener('click', () => {
+    if (!window.confirm('Reset sandbox data to default Koramangala lounge state?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    state = createInitialState();
+    selectedStationId = null;
+    fnbWalkinCart = {};
+    saveState();
+    syncSandboxControls();
+    closeStationInspector();
+    renderActiveView();
+    showToast('Sandbox Reset', 'Restored fresh Indian lounge demo data.', 'ok');
+  });
+
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    const isOutside = (e, dlg) => {
+      const r = dlg.getBoundingClientRect();
+      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+    };
+    document.querySelectorAll('dialog[closedby="any"]').forEach((dlg) => {
+      let downOutside = false;
+      dlg.addEventListener('pointerdown', (e) => { downOutside = isOutside(e, dlg); });
+      dlg.addEventListener('pointerup', (e) => { if (downOutside && isOutside(e, dlg)) dlg.close(); });
+    });
+  }
+
+  function tick() {
+    document.getElementById('header-clock').textContent = new Date().toLocaleTimeString('en-IN', {
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+    });
+
+    let chimeFired = false;
+    for (const st of state.stations) {
+      if (!st.session) continue;
+      const m = computeSessionMetrics(st);
+      if (m.visualState === 'ending' && !st.session.chimePlayed) {
+        st.session.chimePlayed = true;
+        chimeFired = true;
+        showToast('Ending Soon', `${st.id} (${st.session.gamerName}) has ≤10 mins remaining.`);
+      }
+    }
+    if (chimeFired) {
+      playEndingChime();
+      saveState();
+    }
+
+    if (activeView === 'floor') {
+      renderFloorGrid();
+      if (selectedStationId) {
+        const st = state.stations.find((x) => x.id === selectedStationId);
+        if (st && st.session) {
+          const m = computeSessionMetrics(st);
+          const tEl = document.getElementById('ins-live-timer');
+          const totEl = document.getElementById('ins-live-total');
+          const gEl = document.getElementById('ins-grand-total');
+          const graceEl = document.getElementById('ins-grace');
+          if (tEl) tEl.textContent = m.visualState === 'overtime' ? '+' + formatDuration(m.overtimeSec) : formatDuration(m.remainingSec);
+          if (totEl) totEl.textContent = formatINR(m.grandTotal);
+          if (gEl) gEl.textContent = formatINR(m.grandTotal);
+          if (graceEl && m.graceRemainingSec > 0) graceEl.textContent = formatDuration(m.graceRemainingSec);
+        }
+      }
+    }
+  }
+
+  syncSandboxControls();
+  renderActiveView();
+  tick();
+  setInterval(tick, 1000);
+})();
+  </script>
+</body>
+</html>
